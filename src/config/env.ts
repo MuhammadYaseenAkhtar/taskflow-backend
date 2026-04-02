@@ -1,0 +1,26 @@
+import z from "zod";
+
+/**
+ * Step 1: Define schema
+ */
+const envSchema = z.object({
+  PORT: z.coerce.number().int().min(1).max(65535),
+
+  NODE_ENV: z.enum(["dev", "production", "test", "staging"]).default("dev"),
+});
+
+/**
+ * Step 2: Validate at startup
+ */
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error("❌ Invalid environment variables");
+  console.error(parsed.error.issues);
+  process.exit(1);
+}
+
+/**
+ * Step 3: Export typed env
+ */
+export const env = parsed.data;
