@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import z from "zod";
 
 /**
@@ -6,7 +7,11 @@ import z from "zod";
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535),
 
-  NODE_ENV: z.enum(["dev", "production", "test", "staging"]).default("dev"),
+  NODE_ENV: z
+    .enum(["development", "production", "test", "staging"])
+    .default("development"),
+
+  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 
 /**

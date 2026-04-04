@@ -1,10 +1,12 @@
 import app from "./app.js";
 import { env } from "./config/env.js";
+import { logger } from "./config/logger.js";
 
 const PORT = env.PORT;
 
 app.listen(PORT, () => {
-  console.log(
-    `app is listening on port ${PORT} and running at => http://localhost:${PORT} and your current enivornment is ${env.NODE_ENV}`,
+  logger.info(
+    { port: PORT, env: env.NODE_ENV },
+    `App started atn http://localhost:${PORT}  `,
   );
 });
