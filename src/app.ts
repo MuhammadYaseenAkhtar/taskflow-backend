@@ -1,6 +1,6 @@
 import express from "express";
 import globalErrorHandler from "./middlewares/globalErrorHandler.js";
-import ApiError from "./utils/ApiError.js";
+import { ApiError } from "./utils/ApiError.js";
 
 const app = express();
 
