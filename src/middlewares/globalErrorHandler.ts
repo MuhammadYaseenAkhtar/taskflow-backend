@@ -9,42 +9,60 @@ const globalErrorHandler = (
   res: Response,
   _next: NextFunction,
 ): void => {
-  // Operational error — thrown intentionally with ApiError
-  if (err instanceof ApiError) {
-    logger.warn(
-      { statusCode: err.statusCode, path: req.path, method: req.method },
-      err.message,
-    );
+  const baseLog = {
+    method: req.method,
+    url: req.url,
+    ip: req.ip,
+  };
+
+  // ✅ Known operational error
+  if (err instanceof ApiError && err.isOperational) {
+    logger.warn({ ...baseLog, statusCode: err.statusCode }, err.message);
 
     res.status(err.statusCode).json({
       success: false,
       message: err.message,
       errors: err.errors,
       data: null,
+      ...(env.NODE_ENV !== "production" && { stack: err.stack }),
     });
     return;
   }
 
-  // Programmer error or unexpected throw — log it, don't leak internals
-  // Unexpected error — log with full context
-  logger.error(
-    {
-      err, // pino serializes this: message + stack
-      req: {
-        method: req.method,
-        url: req.url,
-        ip: req.ip,
-      },
-    },
-    "Unexpected error", // log message
-  );
+  // ❌ Known but non-operational
+  if (err instanceof ApiError) {
+    logger.error({ ...baseLog, err }, err.message);
 
+    res.status(500).json({
+      success: false,
+      message:
+        env.NODE_ENV === "production" ? "Internal server error" : err.message,
+      errors: [],
+      data: null,
+      ...(env.NODE_ENV !== "production" && { stack: err.stack }),
+    });
+    return;
+  }
+
+  // ❌ Unknown error
+  logger.error({ ...baseLog, err }, "Unexpected error");
+  let errMessage: string;
+
+  if (env.NODE_ENV === "production") {
+    errMessage = "Something went wrong";
+  } else if (err instanceof Error) {
+    errMessage = err.message;
+  } else {
+    errMessage = "Unknown error";
+  }
   res.status(500).json({
     success: false,
-    message:
-      env.NODE_ENV === "production" ? "Something went wrong" : String(err),
+    message: errMessage,
     errors: [],
     data: null,
+    ...(env.NODE_ENV !== "production" && {
+      stack: err instanceof Error ? err.stack : undefined,
+    }),
   });
 };
 

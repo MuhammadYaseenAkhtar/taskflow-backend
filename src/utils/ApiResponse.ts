@@ -1,13 +1,25 @@
-export class ApiResponse<T = unknown> {
-  readonly statusCode: number;
-  readonly data: T;
-  readonly message: string;
-  readonly success: boolean;
+type Meta = Record<string, unknown>;
 
-  constructor(statusCode: number, data: T, message = "Success") {
-    this.statusCode = statusCode;
-    this.data = data;
+export class ApiResponse<T = unknown> {
+  readonly success = true; // ✅ static
+  readonly message: string;
+  readonly data: T | null;
+  readonly meta?: Meta;
+
+  constructor({
+    data,
+    message = "Success",
+    meta,
+  }: {
+    data: T | null;
+    message?: string;
+    meta?: Meta;
+  }) {
     this.message = message;
-    this.success = statusCode < 400;
+    this.data = data;
+
+    if (meta !== undefined) {
+      this.meta = meta;
+    }
   }
 }
