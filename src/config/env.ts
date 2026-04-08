@@ -12,6 +12,8 @@ const envSchema = z.object({
     .default("development"),
 
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+
+  CORS_ORIGIN: z.string().default("*"),
 });
 
 /**

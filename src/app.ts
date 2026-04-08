@@ -1,19 +1,68 @@
 import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import { pinoHttp } from "pino-http";
+import cookieParser from "cookie-parser";
+
+import { env } from "./config/env.js";
+import { logger } from "./config/logger.js";
 import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 import { ApiError } from "./utils/ApiError.js";
 
 const app = express();
 
-app.get("/", (_req, res) => {
-  res.send("Welcome to express ");
+// Trust proxy only in production (behind Nginx, ALB, etc.)
+if (env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
+// ===== Core =====
+app.use(
+  pinoHttp({
+    logger,
+    autoLogging: {
+      ignore: (req) => req.url === "/health",
+    },
+  }),
+);
+
+// ===== Security =====
+app.use(helmet());
+
+const allowedOrigins = env.CORS_ORIGIN.split(",").map((o) => o.trim());
+app.use(
+  cors({
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
+    credentials: true,
+  }),
+);
+
+// ===== Parsers =====
+app.use(express.json({ limit: "10kb" }));
+app.use(express.urlencoded({ extended: true, limit: "10kb" }));
+app.use(cookieParser()); // cookies parser
+
+// ===== Static files =====
+app.use(express.static("public"));
+
+// ===== Routes =====
+// app.use("/api/v1", apiRouter);
+
+// ===== Health Check =====
+app.get("/health", (_req, res) => {
+  res.status(200).json({
+    status: "ok",
+    environment: env.NODE_ENV,
+    timestamp: new Date().toISOString(),
+  });
 });
 
-// 404 - Not Found
+// ===== 404 =====
 app.use((req, _res, next) => {
-  next(new ApiError(404, `Cannot ${req.method} ${req.path}`));
+  next(new ApiError(404, `Cannot ${req.method} ${req.originalUrl}`));
 });
 
-// *** Global Error Handler - Must be last ***
+// ===== Error Handler =====
 app.use(globalErrorHandler);
 
 export default app;
