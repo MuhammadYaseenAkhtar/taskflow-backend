@@ -1,0 +1,16 @@
+services:
+  mongo:
+    image: mongo:8
+    container_name: catalog_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: secret
+      MONGO_INITDB_DATABASE: catalog_db
+    volumes:
+      - mongo_data:/data/db
+
+volumes: # ← this must exist at the root level
+  mongo_data: # ← same name as above

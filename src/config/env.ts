@@ -14,6 +14,11 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 
   CORS_ORIGIN: z.string().default("*"),
+
+  MONGO_URI: z
+    .string()
+    .min(1, "MONGO_URI is required")
+    .regex(/^mongodb(\+srv)?:\/\/.+$/, "Invalid MongoDB URI"),
 });
 
 /**
