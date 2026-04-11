@@ -8,6 +8,8 @@ import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 import { ApiError } from "./utils/ApiError.js";
+import categoryRouter from "./features/category/category.routes.js";
+import { randomUUID } from "node:crypto";
 
 const app = express();
 
@@ -20,6 +22,21 @@ if (env.NODE_ENV === "production") {
 app.use(
   pinoHttp({
     logger,
+
+    genReqId: (req, res) => {
+      const existing = req.headers["x-request-id"];
+      if (existing) return existing;
+
+      const id = randomUUID();
+      res.setHeader("x-request-id", id);
+      return id;
+    },
+
+    customLogLevel: (_req, res, err) => {
+      if (res.statusCode >= 500 || err) return "error";
+      if (res.statusCode >= 400) return "warn";
+      return "info";
+    },
     autoLogging: {
       ignore: (req) => req.url === "/health",
     },
@@ -46,7 +63,7 @@ app.use(cookieParser()); // cookies parser
 app.use(express.static("public"));
 
 // ===== Routes =====
-// app.use("/api/v1", apiRouter);
+app.use("/api/v1/category", categoryRouter);
 
 // ===== Health Check =====
 app.get("/health", (_req, res) => {
