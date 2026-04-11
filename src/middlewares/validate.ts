@@ -2,12 +2,6 @@ import type { Request, Response, NextFunction } from "express";
 import type { ZodType, ZodError } from "zod";
 import { ApiError } from "../utils/ApiError.js";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-// What you pass into validate() — each field is optional
-// because you might only need to validate body, or only params, etc.
 interface ValidationSchema {
   body?: ZodType<unknown>;
   params?: ZodType<unknown>;
@@ -16,8 +10,6 @@ interface ValidationSchema {
 
 type ValidationSource = "body" | "params" | "query";
 
-// Shape of a single field-level validation error we send back to the client.
-// Example: { source: "body", path: "email", message: "Invalid email address" }
 interface ValidationErrorDetail {
   source: ValidationSource;
   path: string;
@@ -36,15 +28,8 @@ function formatZodErrors(
   source: "body" | "params" | "query",
 ): ValidationErrorDetail[] {
   return zodError.issues.map((issue) => ({
-    // Where did the bad data come from? (body / params / query)
     source,
-
-    // `issue.path` is an array like ["user", "address", "zip"]
-    // We join it into a dot-notation string: "user.address.zip"
-    // If path is empty, the whole value itself was wrong — not a specific field
     path: issue.path.length > 0 ? issue.path.join(".") : "(root)",
-
-    // Human-readable message from Zod e.g. "Expected string, received number"
     message: issue.message,
   }));
 }
@@ -53,9 +38,6 @@ function formatZodErrors(
 // Helper: validate one source (body / params / query) against its Zod schema
 // ---------------------------------------------------------------------------
 
-// Returns either:
-//   { parsed: <clean typed data>, errors: [] }       ← validation passed
-//   { parsed: <original raw data>, errors: [...] }   ← validation failed
 function validateSource(
   schema: ZodType<unknown> | undefined,
   rawData: unknown,
@@ -64,6 +46,20 @@ function validateSource(
   // No schema provided for this source — nothing to validate, pass it through
   if (!schema) {
     return { parsed: rawData, errors: [] };
+  }
+
+  // ✅ Handle missing body explicitly (ONLY for body)
+  if (source === "body" && rawData === undefined) {
+    return {
+      parsed: rawData,
+      errors: [
+        {
+          source,
+          path: "(root)",
+          message: "Request body is required",
+        },
+      ],
+    };
   }
 
   // Run Zod validation.
@@ -84,9 +80,6 @@ function validateSource(
 // Main: the validate middleware factory
 // ---------------------------------------------------------------------------
 
-// validate() is a factory — it takes a schema config and returns
-// an Express middleware function. You use it like this:
-//   router.post("/products", validate({ body: createProductSchema }), handler)
 function validate(schema: ValidationSchema) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     // Step 1: Validate all three sources independently.
@@ -114,16 +107,12 @@ function validate(schema: ValidationSchema) {
     // This guarantees the route handler always receives fully validated data.
     req.body = bodyResult.parsed;
     req.params = paramsResult.parsed as Record<string, string>;
-    req.query = queryResult.parsed as Record<string, string>;
+    // removing it req.query = queryResult.parsed as Record<string, string>;
 
     // Step 5: Everything is valid — move on to the next middleware or route handler
     next();
   };
 }
-
-// ---------------------------------------------------------------------------
-// Exports
-// ---------------------------------------------------------------------------
 
 export { validate };
 export type { ValidationSchema, ValidationErrorDetail };
