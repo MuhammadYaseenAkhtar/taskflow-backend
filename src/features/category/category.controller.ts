@@ -1,11 +1,10 @@
 import type { Request, Response } from "express";
 import type { CategoryService } from "./category.service.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import { asyncHandler } from "../../utils/asyncHandler.js";
 
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
-  createCategory = asyncHandler(async (req: Request, res: Response) => {
+  createCategory = async (req: Request, res: Response) => {
     const { name, description } = req.body;
 
     const createdData = await this.categoryService.createCategory({
@@ -19,5 +18,5 @@ export class CategoryController {
         message: "Category created successfully",
       }),
     );
-  });
+  };
 }
