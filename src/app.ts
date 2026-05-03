@@ -8,7 +8,6 @@ import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 import { ApiError } from "./utils/ApiError.js";
-import categoryRouter from "./features/category/category.routes.js";
 import { randomUUID } from "node:crypto";
 
 const app = express();
@@ -63,7 +62,7 @@ app.use(cookieParser()); // cookies parser
 app.use(express.static("public"));
 
 // ===== Routes =====
-app.use("/api/v1/category", categoryRouter);
+// Register your feature routes here
 
 // ===== Health Check =====
 app.get("/health", (_req, res) => {

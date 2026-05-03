@@ -15,10 +15,10 @@ const envSchema = z.object({
 
   CORS_ORIGIN: z.string().default("*"),
 
-  MONGO_URI: z
+  DATABASE_URL: z
     .string()
-    .min(1, "MONGO_URI is required")
-    .regex(/^mongodb(\+srv)?:\/\/.+$/, "Invalid MongoDB URI"),
+    .min(1, "DATABASE_URL is required")
+    .regex(/^postgresql:\/\/.+$/, "Invalid PostgreSQL connection string"),
 });
 
 /**

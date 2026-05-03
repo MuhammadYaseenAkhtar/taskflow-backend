@@ -1,16 +1,16 @@
 services:
-  mongo:
-    image: mongo:8
-    container_name: catalog_mongo
+  postgres:
+    image: postgres:17
+    container_name: postgres
     restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "5432:5432"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: secret
-      MONGO_INITDB_DATABASE: catalog_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: mydb
     volumes:
-      - mongo_data:/data/db
+      - postgres_data:/var/lib/postgresql/data
 
-volumes: # ← this must exist at the root level
-  mongo_data: # ← same name as above
+volumes:
+  postgres_data:
