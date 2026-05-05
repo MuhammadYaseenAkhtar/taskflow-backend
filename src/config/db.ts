@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { logger } from "./logger.js";
+import { env } from "./env.js";
 
 // -----------------------------------------------------------------------------
 // Prisma Singleton
@@ -21,12 +22,12 @@ const globalForPrisma = globalThis as typeof globalThis & {
 };
 
 const adapter = new PrismaPg({
-  connectionString: process.env["DATABASE_URL"]!,
+  connectionString: env.DATABASE_URL,
 });
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
 
-if (process.env["NODE_ENV"] !== "production") {
+if (env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
 }
 
