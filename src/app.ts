@@ -8,6 +8,7 @@ import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 import { ApiError } from "./utils/ApiError.js";
+import authRouter from "./features/auth/auth.routes.js";
 import { randomUUID } from "node:crypto";
 
 const app = express();
@@ -63,6 +64,7 @@ app.use(express.static("public"));
 
 // ===== Routes =====
 // Register your feature routes here
+app.use("/api/v1/auth", authRouter);
 
 // ===== Health Check =====
 app.get("/health", (_req, res) => {
