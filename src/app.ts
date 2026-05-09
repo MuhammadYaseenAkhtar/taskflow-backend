@@ -10,6 +10,7 @@ import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 import { ApiError } from "./utils/ApiError.js";
 import authRouter from "./features/auth/auth.routes.js";
 import { randomUUID } from "node:crypto";
+import { prisma } from "./config/db.js";
 
 const app = express();
 
@@ -67,12 +68,21 @@ app.use(express.static("public"));
 app.use("/api/v1/auth", authRouter);
 
 // ===== Health Check =====
-app.get("/health", (_req, res) => {
-  res.status(200).json({
-    status: "ok",
-    environment: env.NODE_ENV,
-    timestamp: new Date().toISOString(),
-  });
+app.get("/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({
+      status: "ok",
+      environment: env.NODE_ENV,
+      timestamp: new Date().toISOString(),
+    });
+  } catch {
+    res.status(503).json({
+      status: "unavailable",
+      environment: env.NODE_ENV,
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 // ===== 404 =====

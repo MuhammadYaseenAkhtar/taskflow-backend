@@ -1,13 +1,9 @@
-import { Prisma, type PrismaClient, type User } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 import type { CreatedUser, CreateUserInput } from "./auth.types.js";
 import { ApiError } from "../../utils/ApiError.js";
 
 export class AuthRepository {
   constructor(private readonly prisma: PrismaClient) {}
-
-  async findByEmail(email: string): Promise<User | null> {
-    return this.prisma.user.findUnique({ where: { email } });
-  }
 
   async createUser(userData: CreateUserInput): Promise<CreatedUser> {
     try {
