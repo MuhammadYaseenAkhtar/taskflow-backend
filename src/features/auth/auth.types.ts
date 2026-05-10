@@ -15,3 +15,21 @@ export type CreatedUser = Prisma.UserGetPayload<{
     createdAt: true;
   };
 }>;
+
+export type UserWithPassword = Prisma.UserGetPayload<{
+  select: {
+    id: true;
+    name: true;
+    email: true;
+    passwordHash: true;
+    isActive: true;
+    avatarUrl: true;
+    deletedAt: true;
+  };
+}>;
+
+export type StoreRefreshTokenInput = {
+  userId: string;
+  token: string;
+  expiresAt: Date;
+};

@@ -19,6 +19,15 @@ const envSchema = z.object({
     .string()
     .min(1, "DATABASE_URL is required")
     .regex(/^postgresql:\/\/.+$/, "Invalid PostgreSQL connection string"),
+
+  JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
+
+  JWT_EXPIRY: z
+    .string()
+    .regex(/^\d+(ms|s|m|h|d)$/, "Invalid JWT_EXPIRY format (e.g. 15m, 1h, 7d)")
+    .default("15m"),
+
+  REFRESH_TOKEN_EXPIRY_DAYS: z.coerce.number().int().positive().default(7),
 });
 
 /**

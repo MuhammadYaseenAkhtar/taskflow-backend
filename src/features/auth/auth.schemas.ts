@@ -6,5 +6,11 @@ export const registerSchema = z.object({
   password: z.string().min(8).max(72),
 });
 
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email().normalize(),
+  password: z.string().max(128),
+});
+
 //type inference - DTO
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type loginInput = z.infer<typeof loginSchema>;

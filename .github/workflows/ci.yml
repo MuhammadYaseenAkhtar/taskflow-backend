@@ -70,3 +70,6 @@ jobs:
           LOG_LEVEL: warn
           CORS_ORIGIN: "*"
           DATABASE_URL: postgresql://postgres:secret@localhost:5432/taskflow_test
+          JWT_SECRET: test-access-secret-min-32-characters-long
+          JWT_EXPIRY: 15m
+          REFRESH_TOKEN_EXPIRY_DAYS: 7d

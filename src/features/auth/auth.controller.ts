@@ -1,7 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
 import type { AuthService } from "./auth.service.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import type { RegisterInput } from "./auth.schemas.js";
+import type { loginInput, RegisterInput } from "./auth.schemas.js";
+import { env } from "../../config/env.js";
 
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -24,5 +25,37 @@ export class AuthController {
         message: `User ${registeredUser.name} with ${registeredUser.email} has been registered successfully.`,
       }),
     );
+  }
+
+  async login(req: Request, res: Response) {
+    // get email and password from the body
+    const { email, password } = req.body as loginInput;
+
+    // call loginUser service method
+    const user = await this.authService.loginUser({ email, password });
+
+    const { accessToken, refreshToken } = user;
+
+    // set the access and refresh tokens in HTTP-ONLY cookies
+    res.cookie("accessToken", accessToken, {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: env.NODE_ENV === "production",
+      maxAge: 15 * 60 * 1000,
+    });
+
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: env.NODE_ENV === "production",
+      maxAge: env.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+    });
+
+    //send back response
+    res
+      .status(200)
+      .json(
+        new ApiResponse({ data: user.userData, message: "Login Successful." }),
+      );
   }
 }

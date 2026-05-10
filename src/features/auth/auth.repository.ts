@@ -1,5 +1,10 @@
 import { type PrismaClient } from "@prisma/client";
-import type { CreatedUser, CreateUserInput } from "./auth.types.js";
+import type {
+  CreatedUser,
+  CreateUserInput,
+  StoreRefreshTokenInput,
+  UserWithPassword,
+} from "./auth.types.js";
 
 export class AuthRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -18,6 +23,40 @@ export class AuthRepository {
         avatarUrl: true,
         createdAt: true,
       },
+    });
+  }
+
+  async findByEmailWithPassword(
+    email: string,
+  ): Promise<UserWithPassword | null> {
+    return this.prisma.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        passwordHash: true,
+        isActive: true,
+        avatarUrl: true,
+        deletedAt: true,
+      },
+    });
+  }
+
+  async storeRefreshToken(data: StoreRefreshTokenInput) {
+    return this.prisma.refreshToken.create({
+      data: {
+        userId: data.userId,
+        token: data.token,
+        expiresAt: data.expiresAt,
+      },
+    });
+  }
+
+  async updateLastLogin(userId: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { lastLoginAt: new Date() },
     });
   }
 }
