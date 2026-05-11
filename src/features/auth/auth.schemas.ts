@@ -13,4 +13,4 @@ export const loginSchema = z.object({
 
 //type inference - DTO
 export type RegisterInput = z.infer<typeof registerSchema>;
-export type loginInput = z.infer<typeof loginSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;

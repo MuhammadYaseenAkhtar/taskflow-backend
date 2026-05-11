@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import type { AuthService } from "./auth.service.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import type { loginInput, RegisterInput } from "./auth.schemas.js";
+import type { LoginInput, RegisterInput } from "./auth.schemas.js";
 import { env } from "../../config/env.js";
 
 export class AuthController {
@@ -29,7 +29,7 @@ export class AuthController {
 
   async login(req: Request, res: Response) {
     // get email and password from the body
-    const { email, password } = req.body as loginInput;
+    const { email, password } = req.body as LoginInput;
 
     // call loginUser service method
     const user = await this.authService.loginUser({ email, password });
@@ -41,7 +41,7 @@ export class AuthController {
       httpOnly: true,
       sameSite: "strict",
       secure: env.NODE_ENV === "production",
-      maxAge: 15 * 60 * 1000,
+      maxAge: 15 * 60 * 1000, //same is .env.JWT_EXPIRY
     });
 
     res.cookie("refreshToken", refreshToken, {

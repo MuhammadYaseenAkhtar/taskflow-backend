@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { comparePassword, hashPassword } from "../../utils/password.js";
 import type { AuthRepository } from "./auth.repository.js";
-import type { loginInput, RegisterInput } from "./auth.schemas.js";
+import type { LoginInput, RegisterInput } from "./auth.schemas.js";
 import type { CreatedUser } from "./auth.types.js";
 import { ApiError } from "../../utils/ApiError.js";
 import {
@@ -38,7 +38,7 @@ export class AuthService {
     }
   }
 
-  async loginUser(userInput: loginInput) {
+  async loginUser(userInput: LoginInput) {
     //check if user exists
     const user = await this.authRepository.findByEmailWithPassword(
       userInput.email,
