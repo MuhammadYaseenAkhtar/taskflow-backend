@@ -22,7 +22,7 @@ export class AuthController {
     return res.status(201).json(
       new ApiResponse({
         data: registeredUser,
-        message: `User ${registeredUser.name} with ${registeredUser.email} has been registered successfully.`,
+        message: `User ${registeredUser.name} with email ${registeredUser.email} has been registered successfully.`,
       }),
     );
   }
