@@ -5,6 +5,7 @@ import { prisma } from "../../config/db.js";
 import { AuthService } from "./auth.service.js";
 import { validate } from "../../middlewares/validate.js";
 import { loginSchema, registerSchema } from "./auth.schemas.js";
+import { authenticate } from "../../middlewares/authenticate.js";
 
 const router = express.Router();
 
@@ -18,6 +19,10 @@ router.post("/register", validate({ body: registerSchema }), (req, res, next) =>
 
 router.post("/login", validate({ body: loginSchema }), (req, res) =>
   authController.login(req, res),
+);
+
+router.post("/logout", authenticate, (req, res) =>
+  authController.logout(req, res),
 );
 
 export default router;

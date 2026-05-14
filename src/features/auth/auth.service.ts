@@ -99,4 +99,8 @@ export class AuthService {
       accessToken,
     };
   }
+
+  async logOutUser(refreshToken: string) {
+    await this.authRepository.deleteRefreshToken(refreshToken);
+  }
 }

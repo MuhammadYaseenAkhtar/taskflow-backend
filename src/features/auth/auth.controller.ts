@@ -58,4 +58,31 @@ export class AuthController {
         new ApiResponse({ data: user.userData, message: "Login Successful." }),
       );
   }
+
+  async logout(req: Request, res: Response) {
+    //extract refresh token for the cookies
+    const { refreshToken } = req.cookies;
+
+    // check if refresh token exists; then call service
+    if (refreshToken) {
+      await this.authService.logOutUser(refreshToken);
+    }
+
+    //clear the cookies
+    res.clearCookie("accessToken", {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: env.NODE_ENV === "production",
+    });
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: env.NODE_ENV === "production",
+    });
+
+    //send response back
+    return res
+      .status(200)
+      .json(new ApiResponse({ data: null, message: "Logout Successfully." }));
+  }
 }
