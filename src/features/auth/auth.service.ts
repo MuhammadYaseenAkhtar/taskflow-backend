@@ -103,4 +103,8 @@ export class AuthService {
   async logOutUser(refreshToken: string) {
     await this.authRepository.deleteRefreshToken(refreshToken);
   }
+
+  async logOutFromAllDevices(id: string) {
+    await this.authRepository.deleteAllRefreshTokens(id);
+  }
 }

@@ -85,4 +85,31 @@ export class AuthController {
       .status(200)
       .json(new ApiResponse({ data: null, message: "Logout Successfully." }));
   }
+
+  async logoutAll(req: Request, res: Response) {
+    //get user ID
+    const { id } = req.user!;
+
+    //call ther service with this ID
+    await this.authService.logOutFromAllDevices(id);
+
+    //clear the cookies
+    //cookies options
+    const cookieOptions = {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: env.NODE_ENV === "production",
+    } as const;
+
+    res.clearCookie("accessToken", cookieOptions);
+    res.clearCookie("refreshToken", cookieOptions);
+
+    //send back response
+    return res.status(200).json(
+      new ApiResponse({
+        data: null,
+        message: "You've been logged out from all devices successfully.",
+      }),
+    );
+  }
 }

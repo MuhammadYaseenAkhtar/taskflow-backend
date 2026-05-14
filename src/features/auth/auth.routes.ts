@@ -25,4 +25,8 @@ router.post("/logout", authenticate, (req, res) =>
   authController.logout(req, res),
 );
 
+router.post("/logout-all", authenticate, (req, res) =>
+  authController.logoutAll(req, res),
+);
+
 export default router;

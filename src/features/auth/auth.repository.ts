@@ -66,4 +66,11 @@ export class AuthRepository {
       where: { token: refreshToken },
     });
   }
+
+  async deleteAllRefreshTokens(id: string) {
+    // ✅ Silent success if not found
+    return this.prisma.refreshToken.deleteMany({
+      where: { userId: id },
+    });
+  }
 }
