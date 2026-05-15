@@ -3,6 +3,7 @@ import type { AuthService } from "./auth.service.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import type { LoginInput, RegisterInput } from "./auth.schemas.js";
 import { env } from "../../config/env.js";
+import { ApiError } from "../../utils/ApiError.js";
 
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -52,7 +53,7 @@ export class AuthController {
     });
 
     //send back response
-    res
+    return res
       .status(200)
       .json(
         new ApiResponse({ data: user.userData, message: "Login Successful." }),
@@ -109,6 +110,67 @@ export class AuthController {
       new ApiResponse({
         data: null,
         message: "You've been logged out from all devices successfully.",
+      }),
+    );
+  }
+
+  async refresh(req: Request, res: Response) {
+    //get refresh token from the cookies
+    const { refreshToken } = req.cookies;
+
+    const cookieOptions = {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: env.NODE_ENV === "production",
+    } as const;
+
+    if (!refreshToken) {
+      res.clearCookie("accessToken", cookieOptions);
+      res.clearCookie("refreshToken", cookieOptions);
+      throw ApiError.unauthorized("Authentication required.");
+    }
+
+    let result: {
+      data: {
+        id: string;
+        name: string;
+        email: string;
+        avatarUrl: string | null;
+      };
+      accessToken: string;
+      refreshToken: string;
+    };
+    try {
+      //pass the token to the service
+      result = await this.authService.refresh(refreshToken);
+
+      //set the cookies
+      // set the access and refresh tokens in HTTP-ONLY cookies
+      res.cookie("accessToken", result.accessToken, {
+        httpOnly: true,
+        sameSite: "strict",
+        secure: env.NODE_ENV === "production",
+        maxAge: 15 * 60 * 1000, //same is .env.JWT_EXPIRY
+      });
+
+      res.cookie("refreshToken", result.refreshToken, {
+        httpOnly: true,
+        sameSite: "strict",
+        secure: env.NODE_ENV === "production",
+        maxAge: env.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+      });
+    } catch (error) {
+      res.clearCookie("accessToken", cookieOptions);
+      res.clearCookie("refreshToken", cookieOptions);
+
+      throw error;
+    }
+
+    //send back response
+    return res.status(200).json(
+      new ApiResponse({
+        data: result.data,
+        message: "Token refreshed successfully.",
       }),
     );
   }

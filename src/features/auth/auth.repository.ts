@@ -1,4 +1,4 @@
-import { type PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import type {
   CreatedUser,
   CreateUserInput,
@@ -43,7 +43,19 @@ export class AuthRepository {
     });
   }
 
-  async storeRefreshToken(data: StoreRefreshTokenInput) {
+  async storeRefreshToken(
+    data: StoreRefreshTokenInput,
+    tx?: Prisma.TransactionClient,
+  ) {
+    if (tx) {
+      return tx.refreshToken.create({
+        data: {
+          userId: data.userId,
+          token: data.token,
+          expiresAt: data.expiresAt,
+        },
+      });
+    }
     return this.prisma.refreshToken.create({
       data: {
         userId: data.userId,
@@ -60,11 +72,21 @@ export class AuthRepository {
     });
   }
 
-  async deleteRefreshToken(refreshToken: string) {
+  async deleteRefreshToken(
+    refreshToken: string,
+    tx?: Prisma.TransactionClient,
+  ) {
+    if (tx) {
+      return tx.refreshToken.deleteMany({ where: { token: refreshToken } });
+    }
     // ✅ Silent success if not found
     return this.prisma.refreshToken.deleteMany({
       where: { token: refreshToken },
     });
+  }
+
+  async deleteRefreshTokenStrict(token: string, tx: Prisma.TransactionClient) {
+    return tx.refreshToken.delete({ where: { token } });
   }
 
   async deleteAllRefreshTokens(id: string) {
@@ -72,5 +94,29 @@ export class AuthRepository {
     return this.prisma.refreshToken.deleteMany({
       where: { userId: id },
     });
+  }
+
+  async getRefreshToken(token: string) {
+    return this.prisma.refreshToken.findUnique({
+      where: { token },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            avatarUrl: true,
+            isActive: true,
+            deletedAt: true,
+          },
+        },
+      },
+    });
+  }
+
+  async withTransaction<T>(
+    fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  ): Promise<T> {
+    return this.prisma.$transaction(fn);
   }
 }

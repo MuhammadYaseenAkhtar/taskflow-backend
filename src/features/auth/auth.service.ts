@@ -107,4 +107,63 @@ export class AuthService {
   async logOutFromAllDevices(id: string) {
     await this.authRepository.deleteAllRefreshTokens(id);
   }
+
+  async refresh(token: string) {
+    const result = await this.authRepository.getRefreshToken(token);
+
+    // token not found or user has been deleted.
+    if (!result || result.user.deletedAt) {
+      throw ApiError.unauthorized("Invalid token.");
+    }
+
+    //check the token's validity
+    if (result.expiresAt.getTime() <= Date.now()) {
+      throw ApiError.unauthorized("Token has expired.");
+    }
+
+    // if user accound has been deactivated.
+    if (!result.user.isActive) {
+      throw ApiError.unauthorized("Your account has been suspended.");
+    }
+
+    //generate the tokens
+    const accessToken = generateAccessToken({
+      id: result.user.id,
+      email: result.user.email,
+      name: result.user.name,
+    });
+
+    //generate refresh token
+    const refreshToken = generateRefreshToken();
+
+    // delete old refresh token and store the new one db using transaction
+    await this.authRepository.withTransaction(async (tx) => {
+      //delete the old refresh token from the db
+      await this.authRepository.deleteRefreshTokenStrict(result.token, tx);
+
+      //save the new refresh token in db
+      await this.authRepository.storeRefreshToken(
+        {
+          token: refreshToken,
+          userId: result.user.id,
+          expiresAt: new Date(
+            Date.now() + 1000 * 60 * 60 * 24 * env.REFRESH_TOKEN_EXPIRY_DAYS,
+          ),
+        },
+        tx,
+      );
+    });
+
+    //return user and access & refresh tokens
+    return {
+      data: {
+        id: result.user.id,
+        name: result.user.name,
+        email: result.user.email,
+        avatarUrl: result.user.avatarUrl,
+      },
+      accessToken,
+      refreshToken,
+    };
+  }
 }
