@@ -9,6 +9,7 @@ import { logger } from "./config/logger.js";
 import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 import { ApiError } from "./utils/ApiError.js";
 import authRouter from "./features/auth/auth.routes.js";
+import userRouter from "./features/users/users.routes.js";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./config/db.js";
 
@@ -66,6 +67,7 @@ app.use(express.static("public"));
 // ===== Routes =====
 // Register your feature routes here
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/users", userRouter);
 
 // ===== Health Check =====
 app.get("/health", async (_req, res) => {

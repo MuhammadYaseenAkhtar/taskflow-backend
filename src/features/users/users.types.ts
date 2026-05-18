@@ -1,0 +1,12 @@
+import type { Prisma } from "@prisma/client";
+
+export type FetchedUser = Prisma.UserGetPayload<{
+  select: {
+    id: true;
+    name: true;
+    email: true;
+    avatarUrl: true;
+    isActive: true;
+    deletedAt: true;
+  };
+}>;
