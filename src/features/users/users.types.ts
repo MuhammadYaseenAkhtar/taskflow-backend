@@ -10,3 +10,12 @@ export type FetchedUser = Prisma.UserGetPayload<{
     deletedAt: true;
   };
 }>;
+
+export type FetchedUserWithPassword = Prisma.UserGetPayload<{
+  select: {
+    id: true;
+    passwordHash: true;
+    isActive: true;
+    deletedAt: true;
+  };
+}>;

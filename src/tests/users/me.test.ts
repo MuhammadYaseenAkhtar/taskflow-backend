@@ -40,6 +40,8 @@ describe("GET /api/v1/users/me", () => {
     expect(res.body.data.email).toBe(VALID_USER.email);
     expect(res.body.data.name).toBe(VALID_USER.name);
     expect(res.body.data).not.toHaveProperty("passwordHash");
+    expect(res.body.data).not.toHaveProperty("isActive");
+    expect(res.body.data).not.toHaveProperty("deletedAt");
   });
 
   // ─── Authentication errors ──────────────────────────────────────────────────

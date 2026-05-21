@@ -4,6 +4,8 @@ import { UserService } from "./users.service.js";
 import { UserRepository } from "./users.repository.js";
 import { prisma } from "../../config/db.js";
 import { authenticate } from "../../middlewares/authenticate.js";
+import { validate } from "../../middlewares/validate.js";
+import { updatePasswordSchema } from "./users.schemas.js";
 
 const router = express.Router();
 
@@ -12,5 +14,12 @@ const userService = new UserService(userRepository);
 const userController = new UserController(userService);
 
 router.get("/me", authenticate, (req, res) => userController.me(req, res));
+
+router.patch(
+  "/me/password",
+  authenticate,
+  validate({ body: updatePasswordSchema }),
+  (req, res) => userController.updatePassword(req, res),
+);
 
 export default router;
