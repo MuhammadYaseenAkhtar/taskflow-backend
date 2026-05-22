@@ -19,5 +19,26 @@ export const updatePasswordSchema = z
     path: ["newPassword"],
   });
 
+export const updateProfileSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .regex(
+        /^[\p{L}\s\-'.]+$/u,
+        "Name must contain only letters and common name characters",
+      )
+      .min(2, "Name must be at least 2 characters")
+      .max(100, "Name must be at most 100 characters")
+      .optional(),
+
+    email: z.string().trim().toLowerCase().email().normalize().optional(),
+  })
+  .refine((data) => data.name !== undefined || data.email !== undefined, {
+    message: "At least one field is required",
+    path: [],
+  });
+
 //type inference - DTO
 export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>;
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
