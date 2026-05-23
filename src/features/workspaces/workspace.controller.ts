@@ -1,0 +1,28 @@
+import type { Request, Response } from "express";
+import type { WorkspaceService } from "./workspace.service.js";
+import { ApiResponse } from "../../utils/ApiResponse.js";
+import type { CreateWorkspaceBody } from "./workspace.schemas.js";
+
+export class WorkspaceController {
+  constructor(private readonly workspaceService: WorkspaceService) {}
+
+  async createWorkspace(req: Request, res: Response) {
+    //get user id
+    const { id: userId } = req.user!;
+
+    //get workspace name from body
+    const { name } = req.body as CreateWorkspaceBody;
+
+    const workspace = await this.workspaceService.createWorkspace({
+      name,
+      userId,
+    });
+
+    return res.status(201).json(
+      new ApiResponse({
+        data: workspace,
+        message: "Workspace created successfully.",
+      }),
+    );
+  }
+}

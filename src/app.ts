@@ -8,10 +8,12 @@ import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import globalErrorHandler from "./middlewares/globalErrorHandler.js";
 import { ApiError } from "./utils/ApiError.js";
-import authRouter from "./features/auth/auth.routes.js";
-import userRouter from "./features/users/users.routes.js";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./config/db.js";
+
+import authRouter from "./features/auth/auth.routes.js";
+import userRouter from "./features/users/users.routes.js";
+import workspaceRouter from "./features/workspaces/workspace.routes.js";
 
 const app = express();
 
@@ -68,6 +70,7 @@ app.use(express.static("public"));
 // Register your feature routes here
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", userRouter);
+app.use("/api/v1/workspaces", workspaceRouter);
 
 // ===== Health Check =====
 app.get("/health", async (_req, res) => {

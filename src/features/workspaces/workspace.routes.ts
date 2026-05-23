@@ -1,0 +1,23 @@
+import express from "express";
+import { WorkspaceController } from "./workspace.controller.js";
+import { WorkspaceRepository } from "./workspace.repository.js";
+import { prisma } from "../../config/db.js";
+import { WorkspaceService } from "./workspace.service.js";
+import { authenticate } from "../../middlewares/authenticate.js";
+import { validate } from "../../middlewares/validate.js";
+import { createWorkspaceSchema } from "./workspace.schemas.js";
+
+const router = express.Router();
+
+const workspaceRepository = new WorkspaceRepository(prisma);
+const workspaceService = new WorkspaceService(workspaceRepository);
+const workspaceController = new WorkspaceController(workspaceService);
+
+router.post(
+  "/",
+  authenticate,
+  validate({ body: createWorkspaceSchema }),
+  (req, res) => workspaceController.createWorkspace(req, res),
+);
+
+export default router;

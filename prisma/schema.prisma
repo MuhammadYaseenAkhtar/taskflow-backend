@@ -93,6 +93,7 @@ model Workspace {
   invites Invite[]
   projects Project[]
 
+  @@unique([ownerId, name])
   @@index([ownerId])
   @@map("workspaces")
 }
