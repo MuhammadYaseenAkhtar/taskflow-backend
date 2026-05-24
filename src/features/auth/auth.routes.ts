@@ -6,6 +6,7 @@ import { AuthService } from "./auth.service.js";
 import { validate } from "../../middlewares/validate.js";
 import { loginSchema, registerSchema } from "./auth.schemas.js";
 import { authenticate } from "../../middlewares/authenticate.js";
+import { verifyActiveUser } from "../../middlewares/verifyActiveUser.js";
 
 const router = express.Router();
 
@@ -21,11 +22,11 @@ router.post("/login", validate({ body: loginSchema }), (req, res) =>
   authController.login(req, res),
 );
 
-router.post("/logout", authenticate, (req, res) =>
+router.post("/logout", authenticate, verifyActiveUser, (req, res) =>
   authController.logout(req, res),
 );
 
-router.post("/logout-all", authenticate, (req, res) =>
+router.post("/logout-all", authenticate, verifyActiveUser, (req, res) =>
   authController.logoutAll(req, res),
 );
 

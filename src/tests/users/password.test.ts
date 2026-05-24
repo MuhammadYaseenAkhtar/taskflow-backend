@@ -186,7 +186,7 @@ describe("PATCH /api/v1/users/me/password", () => {
 
   // ─── Edge Cases (Account Status) ───────────────────────────────────────────
 
-  it("should return 401 when account is suspended", async () => {
+  it("should return 403 when account is suspended", async () => {
     await request.post(REGISTER_URL).send(VALID_USER).expect(201);
     const loginRes = await request.post(LOGIN_URL).send({
       email: VALID_USER.email,
@@ -206,11 +206,11 @@ describe("PATCH /api/v1/users/me/password", () => {
         newPassword: NEW_PASSWORD,
       });
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
     expect(res.body.message).toMatch(/suspended/i);
   });
 
-  it("should return 401 when account is soft-deleted", async () => {
+  it("should return 403 when account is soft-deleted", async () => {
     await request.post(REGISTER_URL).send(VALID_USER).expect(201);
     const loginRes = await request.post(LOGIN_URL).send({
       email: VALID_USER.email,
@@ -230,6 +230,7 @@ describe("PATCH /api/v1/users/me/password", () => {
         newPassword: NEW_PASSWORD,
       });
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
+    expect(res.body.message).toMatch(/Account not found/i);
   });
 });

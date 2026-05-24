@@ -218,7 +218,7 @@ describe("PATCH /api/v1/users/me (Update Profile)", () => {
     expect(res.status).toBe(401);
   });
 
-  it("should return 401 when account is suspended", async () => {
+  it("should return 403 when account is suspended", async () => {
     const cookies = await getAuthCookies();
 
     // Suspend user
@@ -232,11 +232,11 @@ describe("PATCH /api/v1/users/me (Update Profile)", () => {
       .set("Cookie", cookies)
       .send({ name: "Suspended Change" });
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
     expect(res.body.message).toMatch(/suspended/i);
   });
 
-  it("should return 401 when account is soft-deleted", async () => {
+  it("should return 403 when account is soft-deleted", async () => {
     const cookies = await getAuthCookies();
 
     // Soft-delete user
@@ -250,7 +250,7 @@ describe("PATCH /api/v1/users/me (Update Profile)", () => {
       .set("Cookie", cookies)
       .send({ name: "Deleted Change" });
 
-    expect(res.status).toBe(401);
-    expect(res.body.message).toMatch(/not found/i);
+    expect(res.status).toBe(403);
+    expect(res.body.message).toMatch(/Account not found/i);
   });
 });

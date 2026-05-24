@@ -62,7 +62,7 @@ describe("GET /api/v1/users/me", () => {
 
   // ─── Edge Cases (Account Status) ───────────────────────────────────────────
 
-  it("should return 401 when the account is suspended (isActive: false)", async () => {
+  it("should return 403 when the account is suspended (isActive: false)", async () => {
     // 1. Create user and login
     await request.post(REGISTER_URL).send(VALID_USER).expect(201);
     const loginRes = await request.post(LOGIN_URL).send({
@@ -79,11 +79,11 @@ describe("GET /api/v1/users/me", () => {
 
     // 3. Try to access /me
     const res = await request.get(ME_URL).set("Cookie", cookies!);
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
     expect(res.body.message).toMatch(/suspended/i);
   });
 
-  it("should return 401 when the account is deleted (deletedAt is set)", async () => {
+  it("should return 403 when the account is deleted (deletedAt is set)", async () => {
     // 1. Create user and login
     await request.post(REGISTER_URL).send(VALID_USER).expect(201);
     const loginRes = await request.post(LOGIN_URL).send({
@@ -100,11 +100,11 @@ describe("GET /api/v1/users/me", () => {
 
     // 3. Try to access /me
     const res = await request.get(ME_URL).set("Cookie", cookies!);
-    expect(res.status).toBe(401);
-    expect(res.body.message).toMatch(/authentication required/i);
+    expect(res.status).toBe(403);
+    expect(res.body.message).toMatch(/Account not found/i);
   });
 
-  it("should return 401 if the user was deleted from the database entirely", async () => {
+  it("should return 403 if the user was deleted from the database entirely", async () => {
     // 1. Create user and login
     await request.post(REGISTER_URL).send(VALID_USER).expect(201);
     const loginRes = await request.post(LOGIN_URL).send({
@@ -128,7 +128,7 @@ describe("GET /api/v1/users/me", () => {
 
     // 3. Try to access /me (token is still valid but user doesn't exist)
     const res = await request.get(ME_URL).set("Cookie", cookies!);
-    expect(res.status).toBe(401);
-    expect(res.body.message).toMatch(/authentication required/i);
+    expect(res.status).toBe(403);
+    expect(res.body.message).toMatch(/Account not found/i);
   });
 });

@@ -261,5 +261,39 @@ describe("GET /api/v1/workspaces", () => {
 
       expect(res.status).toBe(401);
     });
+
+    it("should return 403 when the user account is suspended (isActive: false)", async () => {
+      const token = await getAccessToken();
+
+      // Deactivate the user
+      await prisma.user.update({
+        where: { email: TEST_USER.email },
+        data: { isActive: false },
+      });
+
+      const res = await request
+        .get(WORKSPACE_URL)
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(res.status).toBe(403);
+      expect(res.body.message).toMatch(/suspended/i);
+    });
+
+    it("should return 403 when the user account is soft-deleted", async () => {
+      const token = await getAccessToken();
+
+      // Soft-delete the user
+      await prisma.user.update({
+        where: { email: TEST_USER.email },
+        data: { deletedAt: new Date() },
+      });
+
+      const res = await request
+        .get(WORKSPACE_URL)
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(res.status).toBe(403);
+      expect(res.body.message).toMatch(/Account not found/i);
+    });
   });
 });

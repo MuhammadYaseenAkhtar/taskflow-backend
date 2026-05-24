@@ -6,6 +6,7 @@ import { WorkspaceService } from "./workspace.service.js";
 import { authenticate } from "../../middlewares/authenticate.js";
 import { validate } from "../../middlewares/validate.js";
 import { createWorkspaceSchema } from "./workspace.schemas.js";
+import { verifyActiveUser } from "../../middlewares/verifyActiveUser.js";
 
 const router = express.Router();
 
@@ -16,11 +17,12 @@ const workspaceController = new WorkspaceController(workspaceService);
 router.post(
   "/",
   authenticate,
+  verifyActiveUser,
   validate({ body: createWorkspaceSchema }),
   (req, res) => workspaceController.createWorkspace(req, res),
 );
 
-router.get("/", authenticate, (req, res) =>
+router.get("/", authenticate, verifyActiveUser, (req, res) =>
   workspaceController.getWorkspaces(req, res),
 );
 
