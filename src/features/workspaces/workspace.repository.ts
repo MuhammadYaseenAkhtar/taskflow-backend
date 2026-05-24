@@ -43,4 +43,31 @@ export class WorkspaceRepository {
   ): Promise<T> {
     return this.prisma.$transaction(fn);
   }
+
+  async getWorkspacesByUserId(userId: string) {
+    return this.prisma.workspaceMember.findMany({
+      where: {
+        userId,
+        workspace: {
+          deletedAt: null,
+        },
+      },
+      include: {
+        workspace: {
+          select: {
+            id: true,
+            name: true,
+            ownerId: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
+      },
+      orderBy: {
+        workspace: {
+          createdAt: "desc",
+        },
+      },
+    });
+  }
 }

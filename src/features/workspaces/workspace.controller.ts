@@ -25,4 +25,20 @@ export class WorkspaceController {
       }),
     );
   }
+
+  async getWorkspaces(req: Request, res: Response) {
+    //get user id
+    const { id: userId } = req.user!;
+
+    //call the service
+    const workspaces = await this.workspaceService.getAllWorkspaces(userId);
+
+    //response
+    return res.status(200).json(
+      new ApiResponse({
+        data: workspaces,
+        message: "All workspaces have been fetched successfully.",
+      }),
+    );
+  }
 }

@@ -20,4 +20,8 @@ router.post(
   (req, res) => workspaceController.createWorkspace(req, res),
 );
 
+router.get("/", authenticate, (req, res) =>
+  workspaceController.getWorkspaces(req, res),
+);
+
 export default router;

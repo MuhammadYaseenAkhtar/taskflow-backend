@@ -1,7 +1,10 @@
-import { Prisma } from "@prisma/client";
+import { Prisma, type MemberRole } from "@prisma/client";
 import { ApiError } from "../../utils/ApiError.js";
 import type { WorkspaceRepository } from "./workspace.repository.js";
-import type { CreateWorkspaceInput } from "./workspace.types.js";
+import type {
+  CreateWorkspaceInput,
+  WorkspaceListItem,
+} from "./workspace.types.js";
 
 export class WorkspaceService {
   constructor(private readonly workspaceRepository: WorkspaceRepository) {}
@@ -43,5 +46,19 @@ export class WorkspaceService {
       }
       throw error;
     }
+  }
+
+  async getAllWorkspaces(userId: string): Promise<WorkspaceListItem[]> {
+    const workspaces =
+      await this.workspaceRepository.getWorkspacesByUserId(userId);
+
+    return workspaces.map((member) => ({
+      id: member.workspace.id,
+      name: member.workspace.name,
+      ownerId: member.workspace.ownerId,
+      role: member.role as MemberRole,
+      createdAt: member.workspace.createdAt,
+      updatedAt: member.workspace.updatedAt,
+    }));
   }
 }
