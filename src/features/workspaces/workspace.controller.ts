@@ -1,7 +1,10 @@
 import type { Request, Response } from "express";
 import type { WorkspaceService } from "./workspace.service.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import type { CreateWorkspaceBody } from "./workspace.schemas.js";
+import type {
+  CreateWorkspaceBody,
+  UpdateWorkspaceBody,
+} from "./workspace.schemas.js";
 
 export class WorkspaceController {
   constructor(private readonly workspaceService: WorkspaceService) {}
@@ -52,6 +55,26 @@ export class WorkspaceController {
       new ApiResponse({
         data: { ...workspace, role },
         message: `Workspace with ID ${workspace.id} has been fetched successfully.`,
+      }),
+    );
+  }
+
+  async updateWorkspace(req: Request, res: Response) {
+    //get name and workspace id from request object
+    const { name } = req.body as UpdateWorkspaceBody;
+
+    const { workspaceId, userId, role } = req.workspaceMember!;
+
+    const updatedWorkspace = await this.workspaceService.updateWorkspace(
+      workspaceId,
+      userId,
+      name,
+    );
+
+    return res.status(200).json(
+      new ApiResponse({
+        data: { ...updatedWorkspace, role },
+        message: "Workspace has been updated successfully.",
       }),
     );
   }

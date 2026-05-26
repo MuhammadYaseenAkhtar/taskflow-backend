@@ -94,4 +94,21 @@ export class WorkspaceRepository {
       },
     });
   }
+
+  async updateWorkspaceById(
+    workspaceId: string,
+    name: string,
+  ): Promise<SingleWorkspace> {
+    return this.prisma.workspace.update({
+      where: { id: workspaceId, deletedAt: null },
+      data: { name },
+      select: {
+        id: true,
+        name: true,
+        ownerId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
 }

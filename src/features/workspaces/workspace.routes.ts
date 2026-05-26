@@ -8,9 +8,11 @@ import { validate } from "../../middlewares/validate.js";
 import {
   createWorkspaceSchema,
   getWorkspaceIdSchema,
+  updateWorkspaceSchema,
 } from "./workspace.schemas.js";
 import { verifyActiveUser } from "../../middlewares/verifyActiveUser.js";
 import { requireWorkspaceMember } from "../../middlewares/requireWorkspaceMember.js";
+import { requireOwner } from "../../middlewares/requireOwner.js";
 
 const router = express.Router();
 
@@ -37,6 +39,17 @@ router.get(
   validate({ params: getWorkspaceIdSchema }),
   requireWorkspaceMember(workspaceRepository),
   (req, res) => workspaceController.getWorkspaceById(req, res),
+);
+
+router.patch(
+  "/:workspaceId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getWorkspaceIdSchema }),
+  validate({ body: updateWorkspaceSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  requireOwner,
+  (req, res) => workspaceController.updateWorkspace(req, res),
 );
 
 export default router;

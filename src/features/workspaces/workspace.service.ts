@@ -72,4 +72,41 @@ export class WorkspaceService {
 
     return workspace;
   }
+
+  async updateWorkspace(workspaceId: string, ownerId: string, name: string) {
+    const current =
+      await this.workspaceRepository.getWorkspaceById(workspaceId);
+
+    if (!current) {
+      throw ApiError.notFound("Workspace with this ID doesn't exist.");
+    }
+
+    if (current.name.toLowerCase() === name.toLowerCase()) {
+      return current;
+    }
+
+    const existing = await this.workspaceRepository.findByNameAndOwnerId(
+      name,
+      ownerId,
+    );
+
+    if (existing) {
+      throw ApiError.conflict(`A workspace named "${name}" already exists.`);
+    }
+
+    try {
+      return await this.workspaceRepository.updateWorkspaceById(
+        workspaceId,
+        name,
+      );
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw ApiError.conflict(`A workspace named "${name}" already exists.`);
+      }
+      throw error;
+    }
+  }
 }
