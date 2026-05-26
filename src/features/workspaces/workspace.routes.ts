@@ -5,8 +5,12 @@ import { prisma } from "../../config/db.js";
 import { WorkspaceService } from "./workspace.service.js";
 import { authenticate } from "../../middlewares/authenticate.js";
 import { validate } from "../../middlewares/validate.js";
-import { createWorkspaceSchema } from "./workspace.schemas.js";
+import {
+  createWorkspaceSchema,
+  getWorkspaceIdSchema,
+} from "./workspace.schemas.js";
 import { verifyActiveUser } from "../../middlewares/verifyActiveUser.js";
+import { requireWorkspaceMember } from "../../middlewares/requireWorkspaceMember.js";
 
 const router = express.Router();
 
@@ -24,6 +28,15 @@ router.post(
 
 router.get("/", authenticate, verifyActiveUser, (req, res) =>
   workspaceController.getWorkspaces(req, res),
+);
+
+router.get(
+  "/:workspaceId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getWorkspaceIdSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  (req, res) => workspaceController.getWorkspaceById(req, res),
 );
 
 export default router;

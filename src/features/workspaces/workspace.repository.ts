@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient, MemberRole } from "@prisma/client";
+import type { SingleWorkspace } from "./workspace.types.js";
 
 export class WorkspaceRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -67,6 +68,29 @@ export class WorkspaceRepository {
         workspace: {
           createdAt: "desc",
         },
+      },
+    });
+  }
+
+  async getWorkspaceById(workspaceId: string): Promise<SingleWorkspace | null> {
+    return this.prisma.workspace.findUnique({
+      where: { id: workspaceId, deletedAt: null },
+      select: {
+        id: true,
+        name: true,
+        ownerId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
+
+  async getMember(workspaceId: string, userId: string) {
+    return this.prisma.workspaceMember.findFirst({
+      where: {
+        userId,
+        workspaceId,
+        workspace: { deletedAt: null },
       },
     });
   }

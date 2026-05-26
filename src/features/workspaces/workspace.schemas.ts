@@ -17,4 +17,9 @@ export const createWorkspaceSchema = z.object({
     ),
 });
 
+export const getWorkspaceIdSchema = z.object({
+  workspaceId: z.uuid("Invalid workspace ID format"),
+});
+
 export type CreateWorkspaceBody = z.infer<typeof createWorkspaceSchema>;
+export type GetWorkspaceIdParam = z.infer<typeof getWorkspaceIdSchema>;

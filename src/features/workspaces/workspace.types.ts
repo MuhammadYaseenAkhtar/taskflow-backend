@@ -1,4 +1,4 @@
-import type { MemberRole } from "@prisma/client";
+import type { MemberRole, Prisma } from "@prisma/client";
 
 export type CreateWorkspaceInput = {
   name: string;
@@ -13,3 +13,13 @@ export type WorkspaceListItem = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+export type SingleWorkspace = Prisma.WorkspaceGetPayload<{
+  select: {
+    id: true;
+    name: true;
+    ownerId: true;
+    createdAt: true;
+    updatedAt: true;
+  };
+}>;

@@ -41,4 +41,18 @@ export class WorkspaceController {
       }),
     );
   }
+
+  async getWorkspaceById(req: Request, res: Response) {
+    const { workspaceId, role } = req.workspaceMember!;
+
+    const workspace =
+      await this.workspaceService.getSingleWorkspace(workspaceId);
+
+    return res.status(200).json(
+      new ApiResponse({
+        data: { ...workspace, role },
+        message: `Workspace with ID ${workspace.id} has been fetched successfully.`,
+      }),
+    );
+  }
 }

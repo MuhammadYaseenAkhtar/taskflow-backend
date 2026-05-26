@@ -3,6 +3,7 @@ import { ApiError } from "../../utils/ApiError.js";
 import type { WorkspaceRepository } from "./workspace.repository.js";
 import type {
   CreateWorkspaceInput,
+  SingleWorkspace,
   WorkspaceListItem,
 } from "./workspace.types.js";
 
@@ -60,5 +61,15 @@ export class WorkspaceService {
       createdAt: member.workspace.createdAt,
       updatedAt: member.workspace.updatedAt,
     }));
+  }
+
+  async getSingleWorkspace(workspaceId: string): Promise<SingleWorkspace> {
+    const workspace =
+      await this.workspaceRepository.getWorkspaceById(workspaceId);
+    if (!workspace) {
+      throw ApiError.notFound("Workspace with this ID doesn't exist.");
+    }
+
+    return workspace;
   }
 }
