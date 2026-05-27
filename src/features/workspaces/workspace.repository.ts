@@ -111,4 +111,46 @@ export class WorkspaceRepository {
       },
     });
   }
+
+  async deleteWorkspace(workspaceId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      // 1. soft delete tasks
+      await tx.task.updateMany({
+        where: { project: { workspaceId } },
+        data: { deletedAt: new Date() },
+      });
+
+      // 2. hard delete project_members
+      await tx.projectMember.deleteMany({
+        where: { project: { workspaceId } },
+      });
+
+      // 3. soft delete projects
+      await tx.project.updateMany({
+        where: { workspaceId },
+        data: { deletedAt: new Date() },
+      });
+
+      // 4. cancel + soft delete PENDING invites
+      await tx.invite.updateMany({
+        where: { workspaceId, status: "PENDING" },
+        data: { status: "CANCELLED", deletedAt: new Date() },
+      });
+
+      // 5. soft delete non-PENDING invites
+      await tx.invite.updateMany({
+        where: { workspaceId, status: { not: "PENDING" } },
+        data: { deletedAt: new Date() },
+      });
+
+      // 6. hard delete workspace_members
+      await tx.workspaceMember.deleteMany({ where: { workspaceId } });
+
+      // 7. soft delete workspace
+      await tx.workspace.update({
+        where: { id: workspaceId },
+        data: { deletedAt: new Date() },
+      });
+    });
+  }
 }

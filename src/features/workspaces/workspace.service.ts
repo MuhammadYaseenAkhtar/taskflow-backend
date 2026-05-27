@@ -109,4 +109,15 @@ export class WorkspaceService {
       throw error;
     }
   }
+
+  async deleteWorkspace(workspaceId: string) {
+    const workspace =
+      await this.workspaceRepository.getWorkspaceById(workspaceId);
+
+    if (!workspace) {
+      throw ApiError.notFound("Workspace with this ID doesn't exist.");
+    }
+
+    await this.workspaceRepository.deleteWorkspace(workspaceId);
+  }
 }

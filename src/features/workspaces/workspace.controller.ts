@@ -78,4 +78,20 @@ export class WorkspaceController {
       }),
     );
   }
+
+  async deleteWorkspace(req: Request, res: Response) {
+    //get the workspace's id
+    const { workspaceId } = req.workspaceMember!;
+
+    //call the service
+    await this.workspaceService.deleteWorkspace(workspaceId);
+
+    //response
+    return res.status(200).json(
+      new ApiResponse({
+        data: null,
+        message: "Workspace has been deleted successfully.",
+      }),
+    );
+  }
 }

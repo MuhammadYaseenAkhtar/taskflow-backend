@@ -52,4 +52,14 @@ router.patch(
   (req, res) => workspaceController.updateWorkspace(req, res),
 );
 
+router.delete(
+  "/:workspaceId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getWorkspaceIdSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  requireOwner,
+  (req, res) => workspaceController.deleteWorkspace(req, res),
+);
+
 export default router;
