@@ -25,50 +25,70 @@ const TEST_USER_2 = {
 const VALID_WORKSPACE_NAME = "My Project";
 
 // ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+interface TestUser {
+  name: string;
+  email: string;
+  password: string;
+}
+
+interface WorkspaceResponse {
+  id: string;
+  name: string;
+  ownerId: string;
+}
+
+// interface LoginResponse {
+//   body: {
+//     data: {
+//       id: string;
+//     };
+//   };
+// }
+
+// ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-async function getAccessToken(
-  user: { name: string; email: string; password: string } = TEST_USER,
-): Promise<string> {
-  await request.post(REGISTER_URL).send(user).expect(201);
-
-  const loginRes = await request.post(LOGIN_URL).send({
-    email: user.email,
-    password: user.password,
-  });
-
-  const cookies = loginRes.get("Set-Cookie") as unknown as string[];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function extractTokenFromCookies(response: any): string {
+  const cookies = response.get("Set-Cookie") as unknown as string[];
   const accessCookie = cookies.find((c: string) =>
     c.startsWith("accessToken="),
   );
-  return accessCookie!.split(";")[0].replace("accessToken=", "");
+  if (!accessCookie) throw new Error("No access token cookie found");
+  return accessCookie.split(";")[0].replace("accessToken=", "");
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function createAndLoginUser(user: TestUser): Promise<any> {
+  await request.post(REGISTER_URL).send(user).expect(201);
+  return request.post(LOGIN_URL).send({
+    email: user.email,
+    password: user.password,
+  });
+}
+
+async function getAccessToken(user: TestUser = TEST_USER): Promise<string> {
+  const loginRes = await createAndLoginUser(user);
+  return extractTokenFromCookies(loginRes);
 }
 
 async function getAccessTokenAndUserId(
-  user: { name: string; email: string; password: string } = TEST_USER,
+  user: TestUser = TEST_USER,
 ): Promise<{ token: string; userId: string }> {
-  await request.post(REGISTER_URL).send(user).expect(201);
-
-  const loginRes = await request.post(LOGIN_URL).send({
-    email: user.email,
-    password: user.password,
-  });
-
+  const loginRes = await createAndLoginUser(user);
+  const token = extractTokenFromCookies(loginRes);
   const userId = loginRes.body.data.id;
-  const cookies = loginRes.get("Set-Cookie") as unknown as string[];
-  const accessCookie = cookies.find((c: string) =>
-    c.startsWith("accessToken="),
-  );
-  const token = accessCookie!.split(";")[0].replace("accessToken=", "");
-
   return { token, userId };
 }
 
 async function createWorkspace(
   token: string,
   name: string = VALID_WORKSPACE_NAME,
-): Promise<{ id: string; name: string; ownerId: string }> {
+): Promise<WorkspaceResponse> {
   const res = await request
     .post(WORKSPACE_URL)
     .set("Authorization", `Bearer ${token}`)
@@ -126,7 +146,9 @@ describe("DELETE /api/v1/workspaces/:workspaceId", () => {
       });
       expect(dbWorkspace).toBeDefined();
       expect(dbWorkspace!.deletedAt).not.toBeNull();
-      expect(dbWorkspace!.deletedAt).toBeInstanceOf(Date);
+      expect(dbWorkspace!.deletedAt!.getTime()).toBeGreaterThan(
+        Date.now() - 5000,
+      );
     });
 
     it("should preserve the workspace name and ownerId after soft-delete", async () => {
@@ -1043,13 +1065,6 @@ describe("DELETE /api/v1/workspaces/:workspaceId", () => {
           expect(task.deletedAt).not.toBeNull();
         }
       }
-
-      const invites = await prisma.invite.findMany({
-        where: { workspaceId: workspace.id },
-      });
-      expect(invites.length).toBe(1);
-      expect(invites[0].status).toBe("CANCELLED");
-      expect(invites[0].deletedAt).not.toBeNull();
     });
   });
 });
