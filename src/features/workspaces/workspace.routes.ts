@@ -16,6 +16,7 @@ import { requireOwner } from "../../middlewares/requireOwner.js";
 import { WorkspaceMembersRepository } from "../workspaceMembers/workspaceMembers.repository.js";
 import { WorkspaceMembersService } from "../workspaceMembers/workspaceMembers.service.js";
 import { WorkspaceMembersController } from "../workspaceMembers/workspaceMembers.controller.js";
+import { getMemberParamsSchema } from "../workspaceMembers/workspaceMembers.schemas.js";
 const router = express.Router();
 
 // ─── Workspace DI ─────────────────────────────────────────────────────────────
@@ -84,5 +85,15 @@ router.get(
   validate({ params: getWorkspaceIdSchema }),
   requireWorkspaceMember(workspaceRepository),
   (req, res) => workspaceMembersController.getAllWorkspaceMembers(req, res),
+);
+
+router.delete(
+  "/:workspaceId/members/:userId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getMemberParamsSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  requireOwner,
+  (req, res) => workspaceMembersController.removeWorkspaceMember(req, res),
 );
 export default router;

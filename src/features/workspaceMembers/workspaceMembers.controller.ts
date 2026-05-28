@@ -23,4 +23,25 @@ export class WorkspaceMembersController {
       }),
     );
   }
+
+  async removeWorkspaceMember(req: Request, res: Response) {
+    //get workspace id and member id
+    const userId = req.params["userId"] as string;
+    const { id: requesterId } = req.user!;
+    const { workspaceId } = req.workspaceMember!;
+
+    //call service
+    await this.workspaceMembersService.removeWorkspaceMember(
+      userId,
+      workspaceId,
+      requesterId,
+    );
+    //response
+    return res.status(200).json(
+      new ApiResponse({
+        data: null,
+        message: `User ${userId} has been removed from the workspace`,
+      }),
+    );
+  }
 }
