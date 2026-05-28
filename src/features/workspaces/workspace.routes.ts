@@ -13,12 +13,26 @@ import {
 import { verifyActiveUser } from "../../middlewares/verifyActiveUser.js";
 import { requireWorkspaceMember } from "../../middlewares/requireWorkspaceMember.js";
 import { requireOwner } from "../../middlewares/requireOwner.js";
-
+import { WorkspaceMembersRepository } from "../workspaceMembers/workspaceMembers.repository.js";
+import { WorkspaceMembersService } from "../workspaceMembers/workspaceMembers.service.js";
+import { WorkspaceMembersController } from "../workspaceMembers/workspaceMembers.controller.js";
 const router = express.Router();
 
+// ─── Workspace DI ─────────────────────────────────────────────────────────────
 const workspaceRepository = new WorkspaceRepository(prisma);
 const workspaceService = new WorkspaceService(workspaceRepository);
 const workspaceController = new WorkspaceController(workspaceService);
+
+// ─── Workspace Members DI ─────────────────────────────────────────────────────
+const workspaceMembersRepository = new WorkspaceMembersRepository(prisma);
+const workspaceMembersService = new WorkspaceMembersService(
+  workspaceMembersRepository,
+);
+const workspaceMembersController = new WorkspaceMembersController(
+  workspaceMembersService,
+);
+
+// ─── Workspace Routes ───────────────────────────────────────────────────────
 
 router.post(
   "/",
@@ -62,4 +76,13 @@ router.delete(
   (req, res) => workspaceController.deleteWorkspace(req, res),
 );
 
+// ─── Workspace Members Routes ─────────────────────────────────────────────────
+router.get(
+  "/:workspaceId/members",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getWorkspaceIdSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  (req, res) => workspaceMembersController.getAllWorkspaceMembers(req, res),
+);
 export default router;
