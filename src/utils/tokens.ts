@@ -15,5 +15,9 @@ export function generateAccessToken(payload: JwtPayload): string {
 }
 
 export function generateRefreshToken(): string {
-  return randomBytes(64).toString("hex"); // 512-bit
+  return randomBytes(32).toString("hex"); // randomBytes(64).toString("hex")- 512-bit
+}
+
+export function generateToken(): string {
+  return randomBytes(32).toString("hex"); // 256-bit
 }

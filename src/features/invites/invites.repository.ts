@@ -1,0 +1,80 @@
+import type { PrismaClient } from "@prisma/client";
+import type { InviteResponse } from "./invites.types.js";
+
+export class InvitesRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async findUserByEmail(email: string) {
+    return this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+  }
+
+  async isWorkspaceMember(userId: string, workspaceId: string) {
+    const member = await this.prisma.workspaceMember.findUnique({
+      where: { workspaceId_userId: { workspaceId, userId } },
+      select: { id: true },
+    });
+    return member !== null;
+  }
+
+  async findPendingInvite(workspaceId: string, email: string) {
+    return this.prisma.invite.findFirst({
+      where: {
+        workspaceId,
+        email,
+        status: "PENDING",
+      },
+      select: { id: true },
+    });
+  }
+
+  async sendInvitation(
+    workspaceId: string,
+    invitedById: string,
+    email: string,
+    token: string,
+    expiresAt: Date,
+  ): Promise<InviteResponse> {
+    return this.prisma.invite.create({
+      data: { workspaceId, invitedById, email, token, expiresAt },
+      select: {
+        id: true,
+        email: true,
+        token: true,
+        status: true,
+        expiresAt: true,
+      },
+    });
+  }
+
+  async reSendInvitation(
+    oldInviteId: string,
+    workspaceId: string,
+    invitedById: string,
+    email: string,
+    token: string,
+    expiresAt: Date,
+  ): Promise<InviteResponse | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.invite.updateMany({
+        where: { id: oldInviteId, status: "PENDING" },
+        data: { status: "CANCELLED", deletedAt: new Date() },
+      });
+
+      if (count === 0) return null;
+
+      return tx.invite.create({
+        data: { workspaceId, invitedById, email, token, expiresAt },
+        select: {
+          id: true,
+          email: true,
+          token: true,
+          status: true,
+          expiresAt: true,
+        },
+      });
+    });
+  }
+}

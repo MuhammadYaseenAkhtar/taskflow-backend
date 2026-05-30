@@ -17,6 +17,9 @@ import { WorkspaceMembersRepository } from "../workspaceMembers/workspaceMembers
 import { WorkspaceMembersService } from "../workspaceMembers/workspaceMembers.service.js";
 import { WorkspaceMembersController } from "../workspaceMembers/workspaceMembers.controller.js";
 import { getMemberParamsSchema } from "../workspaceMembers/workspaceMembers.schemas.js";
+
+import inviteRouter from "../invites/invites.routes.js";
+
 const router = express.Router();
 
 // ─── Workspace DI ─────────────────────────────────────────────────────────────
@@ -96,4 +99,6 @@ router.delete(
   requireOwner,
   (req, res) => workspaceMembersController.removeWorkspaceMember(req, res),
 );
+
+router.use("/:workspaceId/invites", inviteRouter);
 export default router;
