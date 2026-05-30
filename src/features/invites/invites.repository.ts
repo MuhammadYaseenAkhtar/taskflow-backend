@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import type { InviteResponse } from "./invites.types.js";
+import type { GetAllInvitesResponse, InviteResponse } from "./invites.types.js";
 
 export class InvitesRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -75,6 +75,20 @@ export class InvitesRepository {
           expiresAt: true,
         },
       });
+    });
+  }
+
+  async getInvites(workspaceId: string): Promise<GetAllInvitesResponse[]> {
+    return this.prisma.invite.findMany({
+      where: { workspaceId },
+      select: {
+        id: true,
+        email: true,
+        status: true,
+        expiresAt: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "desc" },
     });
   }
 }

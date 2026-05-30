@@ -88,4 +88,8 @@ export class InvitesService {
       throw error;
     }
   }
+
+  async getAllInvitations(workspaceId: string) {
+    return this.invitesRepository.getInvites(workspaceId);
+  }
 }

@@ -9,3 +9,13 @@ export type InviteResponse = Prisma.InviteGetPayload<{
     expiresAt: true;
   };
 }>;
+
+export type GetAllInvitesResponse = Prisma.InviteGetPayload<{
+  select: {
+    id: true;
+    email: true;
+    status: true;
+    expiresAt: true;
+    createdAt: true;
+  };
+}>;

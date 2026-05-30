@@ -30,4 +30,14 @@ router.post(
   (req, res) => invitesController.sendInvite(req, res),
 );
 
+router.get(
+  "/",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getWorkspaceIdSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  requireOwner,
+  (req, res) => invitesController.getInvites(req, res),
+);
+
 export default router;

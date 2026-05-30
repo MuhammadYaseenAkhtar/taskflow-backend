@@ -32,4 +32,20 @@ export class InvitesController {
       }),
     );
   }
+
+  async getInvites(req: Request, res: Response) {
+    //get workspace Id
+    const { workspaceId } = req.workspaceMember!;
+
+    //call the service
+    const invites = await this.invitesService.getAllInvitations(workspaceId);
+
+    //response
+    return res.status(200).json(
+      new ApiResponse({
+        data: invites,
+        message: "All invites have been fetched successfully.",
+      }),
+    );
+  }
 }
