@@ -9,6 +9,8 @@ import { requireWorkspaceMember } from "../../middlewares/requireWorkspaceMember
 import { WorkspaceRepository } from "../workspaces/workspace.repository.js";
 import { requireOwner } from "../../middlewares/requireOwner.js";
 import {
+  acceptInviteBodySchema,
+  acceptTokenParamSchema,
   getCancelInviteParamsSchema,
   getEmailSchema,
   getWorkspaceIdSchema,
@@ -16,6 +18,9 @@ import {
 import { validate } from "../../middlewares/validate.js";
 
 const router = express.Router({ mergeParams: true });
+
+// new public router for accept
+const publicRouter = express.Router();
 
 const workspaceRepository = new WorkspaceRepository(prisma);
 
@@ -54,4 +59,11 @@ router.delete(
   (req, res) => invitesController.cancelInvite(req, res),
 );
 
+publicRouter.post(
+  "/accept/:token",
+  validate({ params: acceptTokenParamSchema, body: acceptInviteBodySchema }),
+  (req, res) => invitesController.acceptInvite(req, res),
+);
+
+export { publicRouter as invitePublicRouter };
 export default router;

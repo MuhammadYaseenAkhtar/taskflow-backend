@@ -14,6 +14,7 @@ import { prisma } from "./config/db.js";
 import authRouter from "./features/auth/auth.routes.js";
 import userRouter from "./features/users/users.routes.js";
 import workspaceRouter from "./features/workspaces/workspace.routes.js";
+import { invitePublicRouter } from "./features/invites/invites.routes.js";
 
 const app = express();
 
@@ -71,6 +72,7 @@ app.use(express.static("public"));
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/workspaces", workspaceRouter);
+app.use("/api/v1/invites", invitePublicRouter);
 
 // ===== Health Check =====
 app.get("/health", async (_req, res) => {

@@ -111,4 +111,56 @@ export class InvitesService {
 
     return result;
   }
+
+  async acceptInvitation(token: string, email: string) {
+    const invite = await this.invitesRepository.findInviteByToken(token);
+
+    // 1. Find by token regardless of status
+    if (!invite) throw ApiError.notFound("Invalid or expired invite link.");
+
+    // 2. Then check status
+    if (invite.status !== "PENDING")
+      throw ApiError.badRequest("This invite is no longer valid.");
+
+    if (invite.expiresAt < new Date()) {
+      await this.invitesRepository.updateTokenStatus(invite.id);
+
+      throw ApiError.badRequest("Token is expired");
+    }
+
+    if (invite.email !== email) {
+      throw ApiError.forbidden(
+        "This invite was not sent to this email address.",
+      );
+    }
+
+    const user = await this.invitesRepository.findUserByEmail(email);
+
+    if (!user) {
+      throw ApiError.badRequest("No account found. Please register first.");
+    }
+
+    const isWorkspaceMember = await this.invitesRepository.isWorkspaceMember(
+      user.id,
+      invite.workspaceId,
+    );
+
+    if (isWorkspaceMember) {
+      throw ApiError.conflict("You're already member of this workspace");
+    }
+
+    const result = await this.invitesRepository.acceptInvitation(
+      invite.workspaceId,
+      user.id,
+      token,
+    );
+
+    if (!result) {
+      throw ApiError.conflict(
+        "This invite is no longer pending. It may have been accepted or cancelled already.",
+      );
+    }
+
+    return result;
+  }
 }

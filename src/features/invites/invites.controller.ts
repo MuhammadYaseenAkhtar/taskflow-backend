@@ -64,4 +64,23 @@ export class InvitesController {
       }),
     );
   }
+
+  async acceptInvite(req: Request, res: Response) {
+    //get inviteId
+    const { token } = req.params as { token: string };
+
+    //get email from body
+    const { email } = req.body as GetEmail;
+
+    //call the service
+    const workspace = await this.invitesService.acceptInvitation(token, email);
+
+    //response
+    return res.status(200).json(
+      new ApiResponse({
+        data: workspace,
+        message: "Invitation has been accepted successfully.",
+      }),
+    );
+  }
 }

@@ -1,5 +1,9 @@
 import { $Enums, type PrismaClient } from "@prisma/client";
-import type { GetAllInvitesResponse, InviteResponse } from "./invites.types.js";
+import type {
+  FindByTokenResponse,
+  GetAllInvitesResponse,
+  InviteResponse,
+} from "./invites.types.js";
 
 export class InvitesRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -111,5 +115,47 @@ export class InvitesRepository {
     if (count === 0) return null;
 
     return { id: inviteId };
+  }
+
+  async findInviteByToken(token: string): Promise<FindByTokenResponse | null> {
+    return this.prisma.invite.findFirst({
+      where: {
+        token,
+      },
+      select: {
+        id: true,
+        workspaceId: true,
+        email: true,
+        status: true,
+        expiresAt: true,
+      },
+    });
+  }
+
+  async updateTokenStatus(inviteId: string) {
+    return this.prisma.invite.updateMany({
+      where: {
+        id: inviteId,
+        status: $Enums.InviteStatus.PENDING,
+      },
+      data: { status: $Enums.InviteStatus.EXPIRED, deletedAt: new Date() },
+    });
+  }
+
+  async acceptInvitation(workspaceId: string, userId: string, token: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.invite.updateMany({
+        where: { token, status: $Enums.InviteStatus.PENDING },
+        data: { status: $Enums.InviteStatus.ACCEPTED },
+      });
+      if (count === 0) return null;
+      return await tx.workspaceMember.create({
+        data: { workspaceId, userId, role: $Enums.MemberRole.MEMBER },
+        select: {
+          role: true,
+          workspace: { select: { id: true, name: true, ownerId: true } },
+        },
+      });
+    });
   }
 }

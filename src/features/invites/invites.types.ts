@@ -19,3 +19,13 @@ export type GetAllInvitesResponse = Prisma.InviteGetPayload<{
     createdAt: true;
   };
 }>;
+
+export type FindByTokenResponse = Prisma.InviteGetPayload<{
+  select: {
+    id: true;
+    workspaceId: true;
+    email: true;
+    status: true;
+    expiresAt: true;
+  };
+}>;
