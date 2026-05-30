@@ -48,4 +48,20 @@ export class InvitesController {
       }),
     );
   }
+
+  async cancelInvite(req: Request, res: Response) {
+    //get inviteId
+    const { inviteId } = req.params as { inviteId: string };
+
+    //call the service
+    await this.invitesService.cancelInvitation(inviteId);
+
+    //response
+    return res.status(200).json(
+      new ApiResponse({
+        data: null,
+        message: "Invitation has been cancelled successfully.",
+      }),
+    );
+  }
 }

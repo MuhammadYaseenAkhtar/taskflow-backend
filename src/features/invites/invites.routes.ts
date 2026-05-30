@@ -8,7 +8,11 @@ import { verifyActiveUser } from "../../middlewares/verifyActiveUser.js";
 import { requireWorkspaceMember } from "../../middlewares/requireWorkspaceMember.js";
 import { WorkspaceRepository } from "../workspaces/workspace.repository.js";
 import { requireOwner } from "../../middlewares/requireOwner.js";
-import { getEmailSchema, getWorkspaceIdSchema } from "./invites.schemas.js";
+import {
+  getCancelInviteParamsSchema,
+  getEmailSchema,
+  getWorkspaceIdSchema,
+} from "./invites.schemas.js";
 import { validate } from "../../middlewares/validate.js";
 
 const router = express.Router({ mergeParams: true });
@@ -38,6 +42,16 @@ router.get(
   requireWorkspaceMember(workspaceRepository),
   requireOwner,
   (req, res) => invitesController.getInvites(req, res),
+);
+
+router.delete(
+  "/:inviteId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getCancelInviteParamsSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  requireOwner,
+  (req, res) => invitesController.cancelInvite(req, res),
 );
 
 export default router;

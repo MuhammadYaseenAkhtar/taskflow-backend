@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import { $Enums, type PrismaClient } from "@prisma/client";
 import type { GetAllInvitesResponse, InviteResponse } from "./invites.types.js";
 
 export class InvitesRepository {
@@ -24,7 +24,17 @@ export class InvitesRepository {
       where: {
         workspaceId,
         email,
-        status: "PENDING",
+        status: $Enums.InviteStatus.PENDING,
+      },
+      select: { id: true },
+    });
+  }
+
+  async findPendingInviteById(inviteId: string) {
+    return this.prisma.invite.findFirst({
+      where: {
+        id: inviteId,
+        status: $Enums.InviteStatus.PENDING,
       },
       select: { id: true },
     });
@@ -59,8 +69,8 @@ export class InvitesRepository {
   ): Promise<InviteResponse | null> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.invite.updateMany({
-        where: { id: oldInviteId, status: "PENDING" },
-        data: { status: "CANCELLED", deletedAt: new Date() },
+        where: { id: oldInviteId, status: $Enums.InviteStatus.PENDING },
+        data: { status: $Enums.InviteStatus.CANCELLED, deletedAt: new Date() },
       });
 
       if (count === 0) return null;
@@ -90,5 +100,16 @@ export class InvitesRepository {
       },
       orderBy: { createdAt: "desc" },
     });
+  }
+
+  async cancelInvitation(inviteId: string): Promise<{ id: string } | null> {
+    const { count } = await this.prisma.invite.updateMany({
+      where: { id: inviteId, status: $Enums.InviteStatus.PENDING },
+      data: { status: $Enums.InviteStatus.CANCELLED, deletedAt: new Date() },
+    });
+
+    if (count === 0) return null;
+
+    return { id: inviteId };
   }
 }

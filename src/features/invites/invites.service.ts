@@ -92,4 +92,23 @@ export class InvitesService {
   async getAllInvitations(workspaceId: string) {
     return this.invitesRepository.getInvites(workspaceId);
   }
+
+  async cancelInvitation(inviteId: string) {
+    const isPendingInvite =
+      await this.invitesRepository.findPendingInviteById(inviteId);
+
+    if (!isPendingInvite) {
+      throw ApiError.badRequest("Invite is not pending");
+    }
+
+    const result = await this.invitesRepository.cancelInvitation(inviteId);
+
+    if (!result) {
+      throw ApiError.conflict(
+        "This invite is no longer pending. It may have been accepted or cancelled already.",
+      );
+    }
+
+    return result;
+  }
 }
