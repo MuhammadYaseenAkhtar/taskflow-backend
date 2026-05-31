@@ -1,0 +1,35 @@
+feat(projects): implement create project endpoint with unique name enforcement and tests
+
+Add create project endpoint allowing workspace owners to create projects
+with optional description, enforced unique names, and comprehensive
+integration tests.
+
+Core Implementation:
+- Add createProject controller returning 201 with project response data
+- Implement createProject service with duplicate name check and P2002
+  race-condition safety guard
+- Add findByNameAndWorkspaceId (case-insensitive) and createProject
+  repository methods
+- Register POST / at /api/v1/workspaces/:workspaceId/projects
+- Add ProjectResponse type using Prisma.ProjectGetPayload pattern
+
+Validation Flow:
+- Require authentication, active user, owner role, and workspace membership
+- Validate name (2-100 chars, trimmed, alphanumeric + common symbols)
+- Validate optional description (3-200 chars, safe characters)
+- Throw 409 Conflict for duplicate names within the same workspace
+- Throw 409 for case-insensitive duplicates (matching workspace pattern)
+
+Reliability:
+- Use filtered unique index WHERE "deletedAt" IS NULL for race safety
+  and to allow name reuse after soft-deletion
+- P2002 catch-all as fallback race-condition guard
+- Match the filtered-index pattern from workspace name uniqueness
+
+Quality Assurance:
+- Add 43 integration tests covering happy path (7), authentication (7),
+  workspaceId validation (4), name validation (7), description validation (3),
+  duplicate names (4), workspace membership authorization (3),
+  owner-only authorization (1), response structure (4), database state (2),
+  and SQL injection edge cases (1)
+- All tests passing

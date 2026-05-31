@@ -153,6 +153,7 @@ model Project {
   members     ProjectMember[]
   tasks       Task[]
 
+  @@unique([workspaceId, name])
   @@index([workspaceId])
   @@map("projects")
 }
