@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { MemberRole, Prisma } from "@prisma/client";
 import { ApiError } from "../../utils/ApiError.js";
 import type { ProjectsRepository } from "./projects.repository.js";
 import type { ProjectResponse } from "./projects.types.js";
@@ -40,6 +40,18 @@ export class ProjectsService {
         );
       }
       throw error;
+    }
+  }
+
+  async getAllProjects(
+    workspaceId: string,
+    userId: string,
+    role: MemberRole,
+  ): Promise<ProjectResponse[]> {
+    if (role === MemberRole.OWNER) {
+      return this.projectsRepository.getProjectsInWorkspace(workspaceId);
+    } else {
+      return this.projectsRepository.getProjectsByMember(userId, workspaceId);
     }
   }
 }

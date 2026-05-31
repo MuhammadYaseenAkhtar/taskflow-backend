@@ -28,4 +28,23 @@ export class ProjectsController {
       }),
     );
   }
+
+  async getProjects(req: Request, res: Response) {
+    //get workspace id, userId, role
+    const { workspaceId, userId, role } = req.workspaceMember!;
+
+    //call service
+    const projects = await this.projectsService.getAllProjects(
+      workspaceId,
+      userId,
+      role,
+    );
+    //response
+    return res.status(200).json(
+      new ApiResponse({
+        data: projects,
+        message: "All Projects have been fetched successfully.",
+      }),
+    );
+  }
 }

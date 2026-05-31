@@ -33,4 +33,13 @@ router.post(
   (req, res) => projectsController.createProject(req, res),
 );
 
+router.get(
+  "/",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getWorkspaceIdSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  (req, res) => projectsController.getProjects(req, res),
+);
+
 export default router;

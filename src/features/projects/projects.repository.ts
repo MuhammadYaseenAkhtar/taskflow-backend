@@ -39,4 +39,48 @@ export class ProjectsRepository {
       },
     });
   }
+
+  async getProjectsInWorkspace(
+    workspaceId: string,
+  ): Promise<ProjectResponse[]> {
+    return this.prisma.project.findMany({
+      where: { workspaceId, deletedAt: null },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        createdById: true,
+        workspaceId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
+
+  async getProjectsByMember(
+    userId: string,
+    workspaceId: string,
+  ): Promise<ProjectResponse[]> {
+    const memberships = await this.prisma.projectMember.findMany({
+      where: {
+        userId,
+        project: { workspaceId, deletedAt: null },
+      },
+      select: {
+        project: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            createdById: true,
+            workspaceId: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
+      },
+    });
+
+    return memberships.map((m) => m.project);
+  }
 }
