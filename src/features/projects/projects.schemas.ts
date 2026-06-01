@@ -31,5 +31,10 @@ export const getWorkspaceIdSchema = z.object({
   workspaceId: z.uuid("Invalid workspace ID format"),
 });
 
+export const getProjectParamSchema = z.object({
+  workspaceId: z.uuid("Invalid workspace ID format"),
+  projectId: z.uuid("Invalid project ID format"),
+});
+
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 export type GetWorkspaceIdSchema = z.infer<typeof getWorkspaceIdSchema>;

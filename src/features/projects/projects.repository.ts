@@ -83,4 +83,30 @@ export class ProjectsRepository {
 
     return memberships.map((m) => m.project);
   }
+
+  async getProjectById(
+    projectId: string,
+    workspaceId: string,
+  ): Promise<ProjectResponse | null> {
+    return this.prisma.project.findFirst({
+      where: { id: projectId, workspaceId, deletedAt: null },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        createdById: true,
+        workspaceId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
+
+  async getProjectMember(projectId: string, userId: string): Promise<boolean> {
+    const membership = await this.prisma.projectMember.findUnique({
+      where: { projectId_userId: { projectId, userId } },
+      select: { id: true },
+    });
+    return membership !== null;
+  }
 }

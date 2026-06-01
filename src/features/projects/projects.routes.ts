@@ -7,6 +7,7 @@ import { authenticate } from "../../middlewares/authenticate.js";
 import { validate } from "../../middlewares/validate.js";
 import {
   createProjectSchema,
+  getProjectParamSchema,
   getWorkspaceIdSchema,
 } from "./projects.schemas.js";
 import { requireWorkspaceMember } from "../../middlewares/requireWorkspaceMember.js";
@@ -40,6 +41,15 @@ router.get(
   validate({ params: getWorkspaceIdSchema }),
   requireWorkspaceMember(workspaceRepository),
   (req, res) => projectsController.getProjects(req, res),
+);
+
+router.get(
+  "/:projectId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getProjectParamSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  (req, res) => projectsController.getProjectById(req, res),
 );
 
 export default router;

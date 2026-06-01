@@ -54,4 +54,33 @@ export class ProjectsService {
       return this.projectsRepository.getProjectsByMember(userId, workspaceId);
     }
   }
+
+  async getProjectById(
+    workspaceId: string,
+    userId: string,
+    role: MemberRole,
+    projectId: string,
+  ): Promise<ProjectResponse> {
+    // For non-owner members, verify they have access to this specific project
+    if (role !== MemberRole.OWNER) {
+      const isMember = await this.projectsRepository.getProjectMember(
+        projectId,
+        userId,
+      );
+
+      if (!isMember) {
+        throw ApiError.notFound("Project with this ID not found");
+      }
+    }
+
+    const project = await this.projectsRepository.getProjectById(
+      projectId,
+      workspaceId,
+    );
+
+    if (!project) {
+      throw ApiError.notFound("Project with this ID not found");
+    }
+    return project;
+  }
 }

@@ -47,4 +47,25 @@ export class ProjectsController {
       }),
     );
   }
+
+  async getProjectById(req: Request, res: Response) {
+    //get workspace id, userId, role
+    const { workspaceId, userId, role } = req.workspaceMember!;
+    const { projectId } = req.params as { projectId: string };
+
+    //call service
+    const project = await this.projectsService.getProjectById(
+      workspaceId,
+      userId,
+      role,
+      projectId,
+    );
+    //response
+    return res.status(200).json(
+      new ApiResponse({
+        data: project,
+        message: "Project has been fetched successfully.",
+      }),
+    );
+  }
 }
