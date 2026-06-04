@@ -9,6 +9,7 @@ import {
   createProjectSchema,
   getProjectParamSchema,
   getWorkspaceIdSchema,
+  updateProjectSchema,
 } from "./projects.schemas.js";
 import { requireWorkspaceMember } from "../../middlewares/requireWorkspaceMember.js";
 import { requireOwner } from "../../middlewares/requireOwner.js";
@@ -50,6 +51,17 @@ router.get(
   validate({ params: getProjectParamSchema }),
   requireWorkspaceMember(workspaceRepository),
   (req, res) => projectsController.getProjectById(req, res),
+);
+
+router.patch(
+  "/:projectId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getProjectParamSchema }),
+  validate({ body: updateProjectSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  requireOwner,
+  (req, res) => projectsController.updateProject(req, res),
 );
 
 export default router;

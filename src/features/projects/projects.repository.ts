@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import type { ProjectResponse } from "./projects.types.js";
 
 export class ProjectsRepository {
@@ -108,5 +108,29 @@ export class ProjectsRepository {
       select: { id: true },
     });
     return membership !== null;
+  }
+
+  async updateProjectDetails(
+    id: string,
+    name?: string,
+    description?: string | null,
+  ): Promise<ProjectResponse> {
+    const data: Prisma.ProjectUpdateInput = {};
+    if (name !== undefined) data.name = name;
+    if (description !== undefined) data.description = description;
+
+    return this.prisma.project.update({
+      where: { id },
+      data,
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        createdById: true,
+        workspaceId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
   }
 }

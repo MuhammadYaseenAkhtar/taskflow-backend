@@ -1,6 +1,9 @@
 import type { Request, Response } from "express";
 import type { ProjectsService } from "./projects.service.js";
-import type { CreateProjectInput } from "./projects.schemas.js";
+import type {
+  CreateProjectInput,
+  UpdateProjectInput,
+} from "./projects.schemas.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 
 export class ProjectsController {
@@ -65,6 +68,26 @@ export class ProjectsController {
       new ApiResponse({
         data: project,
         message: "Project has been fetched successfully.",
+      }),
+    );
+  }
+
+  async updateProject(req: Request, res: Response) {
+    const { workspaceId } = req.workspaceMember!;
+    const { projectId } = req.params as { projectId: string };
+    const { name, description } = req.body as UpdateProjectInput;
+
+    const project = await this.projectsService.updateProject(
+      workspaceId,
+      projectId,
+      name,
+      description,
+    );
+
+    return res.status(200).json(
+      new ApiResponse({
+        data: project,
+        message: "Project details have been updated successfully.",
       }),
     );
   }

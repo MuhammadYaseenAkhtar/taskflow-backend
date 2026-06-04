@@ -83,4 +83,61 @@ export class ProjectsService {
     }
     return project;
   }
+
+  async updateProject(
+    workspaceId: string,
+    projectId: string,
+    name?: string,
+    description?: string,
+  ): Promise<ProjectResponse> {
+    const project = await this.projectsRepository.getProjectById(
+      projectId,
+      workspaceId,
+    );
+
+    if (!project) {
+      throw ApiError.notFound("Project with this ID not found");
+    }
+
+    if (name !== undefined) {
+      if (name !== project.name) {
+        const existing = await this.projectsRepository.findByNameAndWorkspaceId(
+          name,
+          workspaceId,
+        );
+
+        if (existing && existing.id !== projectId) {
+          throw ApiError.conflict(
+            `A project named "${name}" already exists in this workspace.`,
+          );
+        }
+      }
+    }
+
+    const nameChanged = name !== undefined && name !== project.name;
+    const descriptionChanged =
+      description !== undefined && description !== project.description;
+
+    if (!nameChanged && !descriptionChanged) {
+      return project;
+    }
+
+    try {
+      return await this.projectsRepository.updateProjectDetails(
+        projectId,
+        name,
+        description,
+      );
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw ApiError.conflict(
+          `A project named "${name}" already exists in this workspace.`,
+        );
+      }
+      throw error;
+    }
+  }
 }
