@@ -64,4 +64,14 @@ router.patch(
   (req, res) => projectsController.updateProject(req, res),
 );
 
+router.delete(
+  "/:projectId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getProjectParamSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  requireOwner,
+  (req, res) => projectsController.deleteProject(req, res),
+);
+
 export default router;

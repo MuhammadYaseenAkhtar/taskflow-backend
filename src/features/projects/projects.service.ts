@@ -140,4 +140,18 @@ export class ProjectsService {
       throw error;
     }
   }
+
+  async deleteProject(projectId: string, workspaceId: string) {
+    //check if project exists
+    const project = await this.projectsRepository.getProjectById(
+      projectId,
+      workspaceId,
+    );
+
+    if (!project) {
+      throw ApiError.notFound("Project with this ID not found.");
+    }
+
+    await this.projectsRepository.deleteProject(projectId, workspaceId);
+  }
 }

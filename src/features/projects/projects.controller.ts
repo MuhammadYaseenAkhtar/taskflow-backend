@@ -91,4 +91,23 @@ export class ProjectsController {
       }),
     );
   }
+
+  async deleteProject(req: Request, res: Response) {
+    //get workspace id
+    const { workspaceId } = req.workspaceMember!;
+
+    //get project id
+    const { projectId } = req.params as { projectId: string };
+
+    //call service
+    await this.projectsService.deleteProject(projectId, workspaceId);
+
+    //response
+    return res.status(200).json(
+      new ApiResponse({
+        data: null,
+        message: "Project has been deleted successfully.",
+      }),
+    );
+  }
 }

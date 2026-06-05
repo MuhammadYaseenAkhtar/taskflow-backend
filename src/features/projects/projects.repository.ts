@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
+import { ApiError } from "../../utils/ApiError.js";
 import type { ProjectResponse } from "./projects.types.js";
 
 export class ProjectsRepository {
@@ -131,6 +132,35 @@ export class ProjectsRepository {
         createdAt: true,
         updatedAt: true,
       },
+    });
+  }
+
+  async deleteProject(projectId: string, workspaceId: string) {
+    await this.prisma.$transaction(async (tx) => {
+      //soft delete tasks
+      await tx.task.updateMany({
+        where: { projectId, deletedAt: null },
+        data: { deletedAt: new Date() },
+      });
+
+      //hard delete project member
+      await tx.projectMember.deleteMany({ where: { projectId } });
+
+      //soft delete project
+      const { count } = await tx.project.updateMany({
+        where: {
+          id: projectId,
+          workspaceId,
+          deletedAt: null,
+        },
+        data: {
+          deletedAt: new Date(),
+        },
+      });
+
+      if (count === 0) {
+        throw ApiError.notFound("Project with this ID not found");
+      }
     });
   }
 }
