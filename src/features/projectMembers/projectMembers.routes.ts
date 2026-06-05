@@ -35,4 +35,13 @@ router.post(
   (req, res) => projectMembersController.assignMember(req, res),
 );
 
+router.get(
+  "/",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getProjectParamSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  (req, res) => projectMembersController.listMembers(req, res),
+);
+
 export default router;

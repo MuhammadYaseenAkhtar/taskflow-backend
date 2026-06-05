@@ -43,4 +43,21 @@ export class ProjectMembersRepository {
       },
     });
   }
+
+  async listMembers(projectId: string) {
+    return this.prisma.projectMember.findMany({
+      where: { projectId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            avatarUrl: true,
+          },
+        },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+  }
 }

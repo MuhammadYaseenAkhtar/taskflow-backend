@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { ApiError } from "../../utils/ApiError.js";
 import type { ProjectMembersRepository } from "./projectMembers.repository.js";
+import type { ProjectMemberItem } from "./projectMembers.types.js";
 
 export class ProjectMembersService {
   constructor(
@@ -55,5 +56,31 @@ export class ProjectMembersService {
       }
       throw error;
     }
+  }
+
+  async listMembers(
+    projectId: string,
+    workspaceId: string,
+  ): Promise<ProjectMemberItem[]> {
+    // 1. Verify project exists and belongs to workspace (IDOR protection)
+    const project = await this.projectMembersRepository.getProjectById(
+      projectId,
+      workspaceId,
+    );
+
+    if (!project) {
+      throw ApiError.notFound("Project with this ID not found");
+    }
+
+    // 2. Fetch members
+    const members = await this.projectMembersRepository.listMembers(projectId);
+
+    // 3. Map to response type
+    return members.map((member) => ({
+      id: member.user.id,
+      name: member.user.name,
+      email: member.user.email,
+      avatarUrl: member.user.avatarUrl,
+    }));
   }
 }

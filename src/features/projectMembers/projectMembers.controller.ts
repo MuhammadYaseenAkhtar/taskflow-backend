@@ -24,4 +24,21 @@ export class ProjectMembersController {
       }),
     );
   }
+
+  async listMembers(req: Request, res: Response) {
+    const { projectId } = req.params as { projectId: string };
+    const { workspaceId } = req.workspaceMember!;
+
+    const members = await this.projectMembersService.listMembers(
+      projectId,
+      workspaceId,
+    );
+
+    return res.status(200).json(
+      new ApiResponse({
+        data: members,
+        message: "Project members have been fetched successfully.",
+      }),
+    );
+  }
 }
