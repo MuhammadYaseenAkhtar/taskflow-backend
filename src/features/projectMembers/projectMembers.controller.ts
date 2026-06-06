@@ -41,4 +41,23 @@ export class ProjectMembersController {
       }),
     );
   }
+
+  async removeMember(req: Request, res: Response) {
+    const userId = req.params["userId"] as string;
+    const { projectId } = req.params as { projectId: string };
+    const { workspaceId } = req.workspaceMember!;
+
+    await this.projectMembersService.removeMember(
+      projectId,
+      workspaceId,
+      userId,
+    );
+
+    return res.status(200).json(
+      new ApiResponse({
+        data: null,
+        message: `User ${userId} has been removed from the project.`,
+      }),
+    );
+  }
 }

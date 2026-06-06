@@ -1,6 +1,10 @@
-export type ProjectMemberItem = {
-  id: string;
-  name: string;
-  email: string;
-  avatarUrl: string | null;
-};
+import type { Prisma } from "@prisma/client";
+
+export type ProjectMemberItem = Prisma.UserGetPayload<{
+  select: {
+    id: true;
+    name: true;
+    email: true;
+    avatarUrl: true;
+  };
+}>;

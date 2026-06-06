@@ -83,4 +83,56 @@ export class ProjectMembersService {
       avatarUrl: member.user.avatarUrl,
     }));
   }
+
+  async removeMember(
+    projectId: string,
+    workspaceId: string,
+    userId: string,
+  ): Promise<void> {
+    // 1. Verify project exists and belongs to workspace (IDOR protection)
+    const project = await this.projectMembersRepository.getProjectById(
+      projectId,
+      workspaceId,
+    );
+
+    if (!project) {
+      throw ApiError.notFound("Project with this ID not found");
+    }
+
+    // 2. Check user is actually assigned to this project
+    const isAssigned = await this.projectMembersRepository.getProjectMember(
+      projectId,
+      userId,
+    );
+
+    if (!isAssigned) {
+      throw ApiError.notFound(
+        "The specified user is not a member of this project.",
+      );
+    }
+
+    // 3. Perform atomic cleanup in transaction
+    await this.projectMembersRepository.withTransaction(async (tx) => {
+      // Unassign all tasks in this project assigned to this user
+      await this.projectMembersRepository.unassignMemberTasks(
+        projectId,
+        userId,
+        tx,
+      );
+
+      // Delete the project member record
+      const result = await this.projectMembersRepository.removeMember(
+        projectId,
+        userId,
+        tx,
+      );
+
+      // Guard against race condition: record was deleted between Check 2 and the delete
+      if (result.count === 0) {
+        throw ApiError.notFound(
+          "The specified user is not a member of this project.",
+        );
+      }
+    });
+  }
 }

@@ -10,7 +10,10 @@ import { requireWorkspaceMember } from "../../middlewares/requireWorkspaceMember
 import { requireOwner } from "../../middlewares/requireOwner.js";
 import { WorkspaceRepository } from "../workspaces/workspace.repository.js";
 import { getProjectParamSchema } from "../projects/projects.schemas.js";
-import { assignMemberSchema } from "./projectMembers.schemas.js";
+import {
+  assignMemberSchema,
+  getProjectMemberParamsSchema,
+} from "./projectMembers.schemas.js";
 
 const router = express.Router({ mergeParams: true });
 
@@ -42,6 +45,16 @@ router.get(
   validate({ params: getProjectParamSchema }),
   requireWorkspaceMember(workspaceRepository),
   (req, res) => projectMembersController.listMembers(req, res),
+);
+
+router.delete(
+  "/:userId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getProjectMemberParamsSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  requireOwner,
+  (req, res) => projectMembersController.removeMember(req, res),
 );
 
 export default router;

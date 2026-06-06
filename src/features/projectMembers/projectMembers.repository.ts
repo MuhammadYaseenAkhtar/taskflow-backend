@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 
 export class ProjectMembersRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -58,6 +58,43 @@ export class ProjectMembersRepository {
         },
       },
       orderBy: { createdAt: "asc" },
+    });
+  }
+
+  async withTransaction<T>(
+    fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  ): Promise<T> {
+    return this.prisma.$transaction(fn);
+  }
+
+  async unassignMemberTasks(
+    projectId: string,
+    userId: string,
+    tx: Prisma.TransactionClient,
+  ) {
+    return tx.task.updateMany({
+      where: {
+        projectId,
+        assigneeId: userId,
+      },
+      data: {
+        assigneeId: null,
+      },
+    });
+  }
+
+  async removeMember(
+    projectId: string,
+    userId: string,
+    tx: Prisma.TransactionClient,
+  ) {
+    // Use deleteMany so it doesn't throw P2025 when the record doesn't exist.
+    // Note: deleteMany doesn't support the composite key shorthand — use individual fields.
+    return tx.projectMember.deleteMany({
+      where: {
+        projectId,
+        userId,
+      },
     });
   }
 }
