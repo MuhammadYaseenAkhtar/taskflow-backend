@@ -1,0 +1,18 @@
+import type { Prisma } from "@prisma/client";
+
+export type TaskResponse = Prisma.TaskGetPayload<{
+  select: {
+    id: true;
+    projectId: true;
+    createdById: true;
+    assigneeId: true;
+    assignedById: true;
+    title: true;
+    description: true;
+    status: true;
+    priority: true;
+    dueDate: true;
+    createdAt: true;
+    updatedAt: true;
+  };
+}>;

@@ -16,6 +16,7 @@ import { requireOwner } from "../../middlewares/requireOwner.js";
 import { WorkspaceRepository } from "../workspaces/workspace.repository.js";
 import { verifyActiveUser } from "../../middlewares/verifyActiveUser.js";
 import projectMemberRouter from "../projectMembers/projectMembers.routes.js";
+import taskRouter from "../tasks/tasks.routes.js";
 
 const router = express.Router({ mergeParams: true });
 
@@ -76,5 +77,6 @@ router.delete(
 );
 
 router.use("/:projectId/members", projectMemberRouter);
+router.use("/:projectId/tasks", taskRouter);
 
 export default router;
