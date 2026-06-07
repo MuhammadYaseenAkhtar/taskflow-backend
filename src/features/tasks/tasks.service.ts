@@ -69,6 +69,44 @@ export class TasksService {
     );
   }
 
+  async getTaskById(
+    workspaceId: string,
+    projectId: string,
+    taskId: string,
+    userId: string,
+    role: MemberRole,
+  ): Promise<TaskResponse> {
+    // Verify project exists and belongs to the workspace
+    const project = await this.tasksRepository.getProjectById(
+      projectId,
+      workspaceId,
+    );
+
+    if (!project) {
+      throw ApiError.notFound("Project with this ID not found.");
+    }
+
+    // For non-owners, verify they are a member of the project
+    if (role !== "OWNER") {
+      const isMember = await this.tasksRepository.isProjectMember(
+        projectId,
+        userId,
+      );
+
+      if (!isMember) {
+        throw ApiError.notFound("Project with this ID not found.");
+      }
+    }
+
+    const task = await this.tasksRepository.getTaskById(taskId, projectId);
+
+    if (!task) {
+      throw ApiError.notFound("Task with this ID not found.");
+    }
+
+    return task;
+  }
+
   async listTasks(
     workspaceId: string,
     projectId: string,

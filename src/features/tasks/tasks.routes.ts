@@ -11,6 +11,7 @@ import { validate } from "../../middlewares/validate.js";
 import {
   createTaskSchema,
   getProjectTaskParamsSchema,
+  getTaskParamsSchema,
   listTasksQuerySchema,
 } from "./tasks.schemas.js";
 
@@ -41,4 +42,14 @@ router.get(
   requireWorkspaceMember(workspaceRepository),
   (req, res) => tasksController.listTasks(req, res),
 );
+
+router.get(
+  "/:taskId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getTaskParamsSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  (req, res) => tasksController.getTaskById(req, res),
+);
+
 export default router;

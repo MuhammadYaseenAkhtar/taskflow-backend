@@ -65,4 +65,27 @@ export class TasksController {
       }),
     );
   }
+
+  async getTaskById(req: Request, res: Response) {
+    const { workspaceId, userId, role } = req.workspaceMember!;
+    const { projectId, taskId } = req.params as {
+      projectId: string;
+      taskId: string;
+    };
+
+    const task = await this.tasksService.getTaskById(
+      workspaceId,
+      projectId,
+      taskId,
+      userId,
+      role,
+    );
+
+    return res.status(200).json(
+      new ApiResponse({
+        data: task,
+        message: "Task has been fetched successfully.",
+      }),
+    );
+  }
 }

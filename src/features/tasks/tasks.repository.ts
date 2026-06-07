@@ -62,6 +62,29 @@ export class TasksRepository {
     });
   }
 
+  async getTaskById(
+    taskId: string,
+    projectId: string,
+  ): Promise<TaskResponse | null> {
+    return this.prisma.task.findFirst({
+      where: { id: taskId, projectId, deletedAt: null },
+      select: {
+        id: true,
+        projectId: true,
+        createdById: true,
+        assigneeId: true,
+        assignedById: true,
+        title: true,
+        description: true,
+        status: true,
+        priority: true,
+        dueDate: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
+
   async listTasks(
     projectId: string,
     page: number,

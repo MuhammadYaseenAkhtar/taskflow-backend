@@ -49,5 +49,11 @@ export const getProjectTaskParamsSchema = z.object({
   projectId: z.uuid("Invalid project ID format"),
 });
 
+export const getTaskParamsSchema = z.object({
+  workspaceId: z.uuid("Invalid workspace ID format"),
+  projectId: z.uuid("Invalid project ID format"),
+  taskId: z.uuid("Invalid task ID format"),
+});
+
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export type ListTasksQueryInput = z.infer<typeof listTasksQuerySchema>;
