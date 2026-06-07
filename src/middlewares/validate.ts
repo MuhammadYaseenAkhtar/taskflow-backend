@@ -71,8 +71,16 @@ function validate(schema: ValidationSchema) {
     // Validate all sources before replacing — client gets ALL errors at once
     req.body = bodyResult.parsed;
     req.params = paramsResult.parsed as Record<string, string>;
-    // Object.assign used instead of direct assignment — req.query is Readonly
-    Object.assign(req.query, queryResult.parsed);
+    // Express 5 defines `req.query` as a getter that re-parses the URL on
+    // every access, so `req.query = ...` (no setter) and
+    // `Object.assign(req.query, ...)` (mutates a throw-away object) both fail
+    // to persist defaults/coercions. Override the property directly.
+    Object.defineProperty(req, "query", {
+      value: queryResult.parsed,
+      writable: true,
+      configurable: true,
+      enumerable: true,
+    });
 
     next();
   };
