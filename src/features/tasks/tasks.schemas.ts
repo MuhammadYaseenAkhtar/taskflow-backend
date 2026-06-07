@@ -34,9 +34,20 @@ export const createTaskSchema = z.object({
     .optional(),
 });
 
+const taskStatusEnum = z.enum(["TODO", "IN_PROGRESS", "DONE", "CANCELLED"]);
+
+export const listTasksQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+  status: taskStatusEnum.optional(),
+  priority: taskPriorityEnum.optional(),
+  assigneeId: z.uuid("Invalid assignee ID format").optional(),
+});
+
 export const getProjectTaskParamsSchema = z.object({
   workspaceId: z.uuid("Invalid workspace ID format"),
   projectId: z.uuid("Invalid project ID format"),
 });
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
+export type ListTasksQueryInput = z.infer<typeof listTasksQuerySchema>;

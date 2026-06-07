@@ -1,7 +1,7 @@
 import { ApiError } from "../../utils/ApiError.js";
 import type { TasksRepository } from "./tasks.repository.js";
-import type { TaskResponse } from "./tasks.types.js";
-import type { TaskPriority, MemberRole } from "@prisma/client";
+import type { TaskResponse, TaskListResponse } from "./tasks.types.js";
+import type { TaskPriority, TaskStatus, MemberRole } from "@prisma/client";
 
 export class TasksService {
   constructor(private readonly tasksRepository: TasksRepository) {}
@@ -66,6 +66,49 @@ export class TasksService {
       assigneeId,
       assignedById,
       parsedDueDate,
+    );
+  }
+
+  async listTasks(
+    workspaceId: string,
+    projectId: string,
+    userId: string,
+    role: MemberRole,
+    page: number,
+    limit: number,
+    status?: TaskStatus,
+    priority?: TaskPriority,
+    assigneeId?: string,
+  ): Promise<TaskListResponse> {
+    // Verify project exists and belongs to the workspace
+    const project = await this.tasksRepository.getProjectById(
+      projectId,
+      workspaceId,
+    );
+
+    if (!project) {
+      throw ApiError.notFound("Project with this ID not found.");
+    }
+
+    // Non-owner members must be project members to list tasks
+    if (role !== "OWNER") {
+      const isMember = await this.tasksRepository.isProjectMember(
+        projectId,
+        userId,
+      );
+
+      if (!isMember) {
+        throw ApiError.forbidden("You are not a member of this project.");
+      }
+    }
+
+    return this.tasksRepository.listTasks(
+      projectId,
+      page,
+      limit,
+      status,
+      priority,
+      assigneeId,
     );
   }
 }

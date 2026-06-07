@@ -11,6 +11,7 @@ import { validate } from "../../middlewares/validate.js";
 import {
   createTaskSchema,
   getProjectTaskParamsSchema,
+  listTasksQuerySchema,
 } from "./tasks.schemas.js";
 
 const router = express.Router({ mergeParams: true });
@@ -31,4 +32,13 @@ router.post(
   (req, res) => tasksController.createTask(req, res),
 );
 
+router.get(
+  "/",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getProjectTaskParamsSchema }),
+  validate({ query: listTasksQuerySchema }),
+  requireWorkspaceMember(workspaceRepository),
+  (req, res) => tasksController.listTasks(req, res),
+);
 export default router;

@@ -1,5 +1,10 @@
-import type { PrismaClient, TaskPriority } from "@prisma/client";
-import type { TaskResponse } from "./tasks.types.js";
+import type {
+  Prisma,
+  PrismaClient,
+  TaskPriority,
+  TaskStatus,
+} from "@prisma/client";
+import type { TaskResponse, TaskListResponse } from "./tasks.types.js";
 
 export class TasksRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -55,5 +60,55 @@ export class TasksRepository {
         updatedAt: true,
       },
     });
+  }
+
+  async listTasks(
+    projectId: string,
+    page: number,
+    limit: number,
+    status?: TaskStatus,
+    priority?: TaskPriority,
+    assigneeId?: string,
+  ): Promise<TaskListResponse> {
+    const where: Prisma.TaskWhereInput = {
+      projectId,
+      deletedAt: null,
+    };
+
+    if (status !== undefined) where.status = status;
+    if (priority !== undefined) where.priority = priority;
+    if (assigneeId !== undefined) where.assigneeId = assigneeId;
+
+    const [tasks, totalItems] = await Promise.all([
+      this.prisma.task.findMany({
+        where,
+        select: {
+          id: true,
+          projectId: true,
+          createdById: true,
+          assigneeId: true,
+          assignedById: true,
+          title: true,
+          description: true,
+          status: true,
+          priority: true,
+          dueDate: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+      }),
+      this.prisma.task.count({ where }),
+    ]);
+
+    return {
+      tasks,
+      totalItems,
+      page,
+      limit,
+      totalPages: Math.ceil(totalItems / limit),
+    };
   }
 }

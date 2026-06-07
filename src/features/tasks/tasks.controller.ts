@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import type { TasksService } from "./tasks.service.js";
-import type { CreateTaskInput } from "./tasks.schemas.js";
+import type { CreateTaskInput, ListTasksQueryInput } from "./tasks.schemas.js";
+
 import { ApiResponse } from "../../utils/ApiResponse.js";
 
 export class TasksController {
@@ -28,6 +29,39 @@ export class TasksController {
       new ApiResponse({
         data: task,
         message: "Task has been created successfully.",
+      }),
+    );
+  }
+
+  async listTasks(req: Request, res: Response) {
+    const { workspaceId, userId, role } = req.workspaceMember!;
+    const { projectId } = req.params as { projectId: string };
+
+    const { page, limit, status, priority, assigneeId } =
+      req.query as unknown as ListTasksQueryInput;
+
+    const result = await this.tasksService.listTasks(
+      workspaceId,
+      projectId,
+      userId,
+      role,
+      page,
+      limit,
+      status,
+      priority,
+      assigneeId,
+    );
+
+    return res.status(200).json(
+      new ApiResponse({
+        data: result.tasks,
+        message: "Tasks have been fetched successfully.",
+        meta: {
+          page: result.page,
+          limit: result.limit,
+          totalItems: result.totalItems,
+          totalPages: result.totalPages,
+        },
       }),
     );
   }

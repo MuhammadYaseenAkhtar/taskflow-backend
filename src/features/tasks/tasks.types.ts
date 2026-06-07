@@ -16,3 +16,11 @@ export type TaskResponse = Prisma.TaskGetPayload<{
     updatedAt: true;
   };
 }>;
+
+export type TaskListResponse = {
+  tasks: TaskResponse[];
+  totalItems: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
