@@ -28,6 +28,12 @@ const envSchema = z.object({
     .default("15m"),
 
   REFRESH_TOKEN_EXPIRY_DAYS: z.coerce.number().int().positive().default(7),
+
+  RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
+
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().max(10_000).default(100),
+
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().max(100).default(10),
 });
 
 /**

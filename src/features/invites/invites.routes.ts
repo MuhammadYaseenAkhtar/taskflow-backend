@@ -16,6 +16,7 @@ import {
   getWorkspaceIdSchema,
 } from "./invites.schemas.js";
 import { validate } from "../../middlewares/validate.js";
+import { strictLimiter } from "../../middlewares/rateLimiter.js";
 
 const router = express.Router({ mergeParams: true });
 
@@ -61,6 +62,7 @@ router.delete(
 
 publicRouter.post(
   "/accept/:token",
+  strictLimiter,
   validate({ params: acceptTokenParamSchema, body: acceptInviteBodySchema }),
   (req, res) => invitesController.acceptInvite(req, res),
 );

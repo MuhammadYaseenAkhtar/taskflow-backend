@@ -15,6 +15,7 @@ import authRouter from "./features/auth/auth.routes.js";
 import userRouter from "./features/users/users.routes.js";
 import workspaceRouter from "./features/workspaces/workspace.routes.js";
 import { invitePublicRouter } from "./features/invites/invites.routes.js";
+import { generalLimiter } from "./middlewares/rateLimiter.js";
 
 const app = express();
 
@@ -66,6 +67,10 @@ app.use(cookieParser()); // cookies parser
 
 // ===== Static files =====
 app.use(express.static("public"));
+
+// ===== Rate Limiting =====
+// General rate limiter applied to all API routes
+app.use("/api/v1", generalLimiter);
 
 // ===== Routes =====
 // Register your feature routes here
