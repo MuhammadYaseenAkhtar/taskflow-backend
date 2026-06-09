@@ -1,6 +1,10 @@
 import type { Request, Response } from "express";
 import type { TasksService } from "./tasks.service.js";
-import type { CreateTaskInput, ListTasksQueryInput } from "./tasks.schemas.js";
+import type {
+  CreateTaskInput,
+  ListTasksQueryInput,
+  UpdateTaskInput,
+} from "./tasks.schemas.js";
 
 import { ApiResponse } from "../../utils/ApiResponse.js";
 
@@ -85,6 +89,31 @@ export class TasksController {
       new ApiResponse({
         data: task,
         message: "Task has been fetched successfully.",
+      }),
+    );
+  }
+
+  async updateTask(req: Request, res: Response) {
+    const { workspaceId, userId, role } = req.workspaceMember!;
+    const { projectId, taskId } = req.params as {
+      projectId: string;
+      taskId: string;
+    };
+    const data = req.body as UpdateTaskInput;
+
+    const task = await this.tasksService.updateTask(
+      workspaceId,
+      projectId,
+      taskId,
+      userId,
+      role,
+      data,
+    );
+
+    return res.status(200).json(
+      new ApiResponse({
+        data: task,
+        message: "Task has been updated successfully.",
       }),
     );
   }

@@ -5,6 +5,7 @@ import type {
   TaskStatus,
 } from "@prisma/client";
 import type { TaskResponse, TaskListResponse } from "./tasks.types.js";
+import type { UpdateTaskInput } from "./tasks.schemas.js";
 
 export class TasksRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -56,6 +57,8 @@ export class TasksRepository {
         status: true,
         priority: true,
         dueDate: true,
+        completedAt: true,
+        cancelledAt: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -79,6 +82,65 @@ export class TasksRepository {
         status: true,
         priority: true,
         dueDate: true,
+        completedAt: true,
+        cancelledAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
+
+  async updateTask(
+    taskId: string,
+    projectId: string,
+    data: UpdateTaskInput,
+    assigneeId?: string | null,
+    assignedById?: string | null,
+    parsedDueDate?: Date | null,
+    completedAt?: Date | null,
+    cancelledAt?: Date | null,
+  ): Promise<TaskResponse> {
+    const updateData: Prisma.TaskUpdateInput = {};
+
+    if (data.title !== undefined) updateData.title = data.title;
+    if (data.description !== undefined)
+      updateData.description = data.description;
+    if (data.priority !== undefined) updateData.priority = data.priority;
+    if (data.status !== undefined) updateData.status = data.status;
+    if (parsedDueDate !== undefined) updateData.dueDate = parsedDueDate;
+    if (completedAt !== undefined) updateData.completedAt = completedAt;
+    if (cancelledAt !== undefined) updateData.cancelledAt = cancelledAt;
+
+    if (assigneeId !== undefined) {
+      updateData.assignee =
+        assigneeId === null
+          ? { disconnect: true }
+          : { connect: { id: assigneeId } };
+    }
+
+    if (assignedById !== undefined) {
+      updateData.assignedBy =
+        assignedById === null
+          ? { disconnect: true }
+          : { connect: { id: assignedById } };
+    }
+
+    return this.prisma.task.update({
+      where: { id: taskId, projectId },
+      data: updateData,
+      select: {
+        id: true,
+        projectId: true,
+        createdById: true,
+        assigneeId: true,
+        assignedById: true,
+        title: true,
+        description: true,
+        status: true,
+        priority: true,
+        dueDate: true,
+        completedAt: true,
+        cancelledAt: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -116,6 +178,8 @@ export class TasksRepository {
           status: true,
           priority: true,
           dueDate: true,
+          completedAt: true,
+          cancelledAt: true,
           createdAt: true,
           updatedAt: true,
         },

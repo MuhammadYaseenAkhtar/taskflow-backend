@@ -12,6 +12,8 @@ export type TaskResponse = Prisma.TaskGetPayload<{
     status: true;
     priority: true;
     dueDate: true;
+    completedAt: true;
+    cancelledAt: true;
     createdAt: true;
     updatedAt: true;
   };

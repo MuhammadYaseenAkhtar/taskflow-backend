@@ -55,5 +55,42 @@ export const getTaskParamsSchema = z.object({
   taskId: z.uuid("Invalid task ID format"),
 });
 
+export const updateTaskSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(1, "Task title is required")
+      .pipe(
+        z
+          .string()
+          .regex(
+            /^[\p{L}\p{N} \-'.,!?:_()]+$/u,
+            "Title must contain only letters, numbers, spaces, and common symbols",
+          )
+          .min(2, "Title must be at least 2 characters")
+          .max(200, "Title must be at most 200 characters"),
+      ),
+    description: z
+      .string()
+      .trim()
+      .regex(
+        /^[\p{L}\p{N} \-'.,!?:_()\n\r]+$/u,
+        "Description contains invalid characters",
+      )
+      .min(3, "Description must be at least 3 characters")
+      .max(2000, "Description must be at most 2000 characters")
+      .nullable(),
+    priority: taskPriorityEnum,
+    status: taskStatusEnum,
+    assigneeId: z.uuid("Invalid assignee ID format").nullable(),
+    // ISO datetime string, e.g. "2025-06-08T10:00:00.000Z"
+    dueDate: z.iso
+      .datetime({ message: "Due date must be a valid ISO datetime" })
+      .nullable(),
+  })
+  .partial();
+
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export type ListTasksQueryInput = z.infer<typeof listTasksQuerySchema>;
+export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;

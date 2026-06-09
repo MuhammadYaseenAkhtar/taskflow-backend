@@ -13,6 +13,7 @@ import {
   getProjectTaskParamsSchema,
   getTaskParamsSchema,
   listTasksQuerySchema,
+  updateTaskSchema,
 } from "./tasks.schemas.js";
 
 const router = express.Router({ mergeParams: true });
@@ -50,6 +51,16 @@ router.get(
   validate({ params: getTaskParamsSchema }),
   requireWorkspaceMember(workspaceRepository),
   (req, res) => tasksController.getTaskById(req, res),
+);
+
+router.patch(
+  "/:taskId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getTaskParamsSchema }),
+  validate({ body: updateTaskSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  (req, res) => tasksController.updateTask(req, res),
 );
 
 export default router;
