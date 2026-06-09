@@ -27,7 +27,8 @@ export class DashboardController {
         meta: {
           page: dashboard.pagination.page,
           limit: dashboard.pagination.limit,
-          total: dashboard.pagination.totalItems,
+          totalItems: dashboard.pagination.totalItems,
+          totalPages: dashboard.pagination.totalPages,
         },
       }),
     );

@@ -222,7 +222,7 @@ describe("GET /api/v1/workspaces/:workspaceId/dashboard", () => {
       expect(res.body.data).toBeDefined();
       expect(res.body.data).toHaveProperty("summary");
       expect(res.body.data).toHaveProperty("recentTasks");
-      expect(res.body.data).toHaveProperty("pagination");
+      expect(res.body).toHaveProperty("meta");
     });
 
     it("should follow the standard ApiResponse envelope", async () => {
@@ -271,11 +271,11 @@ describe("GET /api/v1/workspaces/:workspaceId/dashboard", () => {
         .get(dashboardUrl(workspace.id))
         .set("Authorization", `Bearer ${token}`);
 
-      const pagination = res.body.data.pagination;
-      expect(pagination).toHaveProperty("page");
-      expect(pagination).toHaveProperty("limit");
-      expect(pagination).toHaveProperty("totalItems");
-      expect(pagination).toHaveProperty("totalPages");
+      const meta = res.body.meta;
+      expect(meta).toHaveProperty("page");
+      expect(meta).toHaveProperty("limit");
+      expect(meta).toHaveProperty("totalItems");
+      expect(meta).toHaveProperty("totalPages");
     });
   });
 
@@ -434,10 +434,10 @@ describe("GET /api/v1/workspaces/:workspaceId/dashboard", () => {
         .set("Authorization", `Bearer ${token}`);
 
       expect(res.body.data.recentTasks.length).toBe(2);
-      expect(res.body.data.pagination.page).toBe(1);
-      expect(res.body.data.pagination.limit).toBe(2);
-      expect(res.body.data.pagination.totalItems).toBe(5);
-      expect(res.body.data.pagination.totalPages).toBe(3);
+      expect(res.body.meta.page).toBe(1);
+      expect(res.body.meta.limit).toBe(2);
+      expect(res.body.meta.totalItems).toBe(5);
+      expect(res.body.meta.totalPages).toBe(3);
     });
 
     it("should return empty array when no tasks exist", async () => {
@@ -449,8 +449,8 @@ describe("GET /api/v1/workspaces/:workspaceId/dashboard", () => {
         .set("Authorization", `Bearer ${token}`);
 
       expect(res.body.data.recentTasks).toEqual([]);
-      expect(res.body.data.pagination.totalItems).toBe(0);
-      expect(res.body.data.pagination.totalPages).toBe(0);
+      expect(res.body.meta.totalItems).toBe(0);
+      expect(res.body.meta.totalPages).toBe(0);
     });
   });
 
@@ -712,8 +712,8 @@ describe("GET /api/v1/workspaces/:workspaceId/dashboard", () => {
         .get(dashboardUrl(workspace.id))
         .set("Authorization", `Bearer ${token}`);
 
-      expect(res.body.data.pagination.page).toBe(1);
-      expect(res.body.data.pagination.limit).toBe(20);
+      expect(res.body.meta.page).toBe(1);
+      expect(res.body.meta.limit).toBe(20);
     });
 
     it("should return 422 when page is negative", async () => {
