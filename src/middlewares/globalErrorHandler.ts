@@ -11,7 +11,7 @@ const globalErrorHandler = (
 ): void => {
   const baseLog = {
     method: req.method,
-    url: req.url,
+    url: req.originalUrl,
     ip: req.ip,
   };
 

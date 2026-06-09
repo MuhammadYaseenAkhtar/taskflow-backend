@@ -1,6 +1,7 @@
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import compression from "compression";
 import { pinoHttp } from "pino-http";
 import cookieParser from "cookie-parser";
 
@@ -59,6 +60,9 @@ app.use(
     credentials: true,
   }),
 );
+
+// ===== Compression =====
+app.use(compression());
 
 // ===== Parsers =====
 app.use(express.json({ limit: "10kb" }));
