@@ -20,6 +20,7 @@ import { getMemberParamsSchema } from "../workspaceMembers/workspaceMembers.sche
 
 import inviteRouter from "../invites/invites.routes.js";
 import projectRouter from "../projects/projects.routes.js";
+import dashboardRouter from "../dashboard/dashboard.routes.js";
 
 const router = express.Router();
 
@@ -103,5 +104,6 @@ router.delete(
 
 router.use("/:workspaceId/invites", inviteRouter);
 router.use("/:workspaceId/projects", projectRouter);
+router.use("/:workspaceId/dashboard", dashboardRouter);
 
 export default router;
