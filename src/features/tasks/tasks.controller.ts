@@ -93,6 +93,23 @@ export class TasksController {
     );
   }
 
+  async deleteTask(req: Request, res: Response) {
+    const { workspaceId } = req.workspaceMember!;
+    const { projectId, taskId } = req.params as {
+      projectId: string;
+      taskId: string;
+    };
+
+    await this.tasksService.deleteTask(workspaceId, projectId, taskId);
+
+    return res.status(200).json(
+      new ApiResponse({
+        data: null,
+        message: "Task has been deleted successfully.",
+      }),
+    );
+  }
+
   async updateTask(req: Request, res: Response) {
     const { workspaceId, userId, role } = req.workspaceMember!;
     const { projectId, taskId } = req.params as {

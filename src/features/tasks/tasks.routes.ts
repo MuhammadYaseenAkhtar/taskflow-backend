@@ -6,6 +6,7 @@ import { TasksController } from "./tasks.controller.js";
 import { authenticate } from "../../middlewares/authenticate.js";
 import { verifyActiveUser } from "../../middlewares/verifyActiveUser.js";
 import { requireWorkspaceMember } from "../../middlewares/requireWorkspaceMember.js";
+import { requireOwner } from "../../middlewares/requireOwner.js";
 import { WorkspaceRepository } from "../workspaces/workspace.repository.js";
 import { validate } from "../../middlewares/validate.js";
 import {
@@ -51,6 +52,16 @@ router.get(
   validate({ params: getTaskParamsSchema }),
   requireWorkspaceMember(workspaceRepository),
   (req, res) => tasksController.getTaskById(req, res),
+);
+
+router.delete(
+  "/:taskId",
+  authenticate,
+  verifyActiveUser,
+  validate({ params: getTaskParamsSchema }),
+  requireWorkspaceMember(workspaceRepository),
+  requireOwner,
+  (req, res) => tasksController.deleteTask(req, res),
 );
 
 router.patch(

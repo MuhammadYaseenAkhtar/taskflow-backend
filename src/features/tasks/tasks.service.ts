@@ -268,6 +268,26 @@ export class TasksService {
     );
   }
 
+  async deleteTask(
+    workspaceId: string,
+    projectId: string,
+    taskId: string,
+  ): Promise<void> {
+    // IDOR: verify the project belongs to this workspace
+    const project = await this.tasksRepository.getProjectById(
+      projectId,
+      workspaceId,
+    );
+    if (!project) {
+      throw ApiError.notFound("Project with this ID not found.");
+    }
+
+    const count = await this.tasksRepository.deleteTask(taskId, projectId);
+    if (count === 0) {
+      throw ApiError.notFound("Task with this ID not found.");
+    }
+  }
+
   async listTasks(
     workspaceId: string,
     projectId: string,

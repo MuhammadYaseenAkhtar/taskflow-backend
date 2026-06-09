@@ -147,6 +147,14 @@ export class TasksRepository {
     });
   }
 
+  async deleteTask(taskId: string, projectId: string): Promise<number> {
+    const { count } = await this.prisma.task.updateMany({
+      where: { id: taskId, projectId, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
+    return count;
+  }
+
   async listTasks(
     projectId: string,
     page: number,
