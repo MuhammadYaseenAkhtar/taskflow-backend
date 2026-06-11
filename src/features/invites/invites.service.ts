@@ -1,6 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { generateToken } from "../../utils/tokens.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { logger } from "../../config/logger.js";
+import { sendInviteEmail } from "../../utils/email.js";
 import type { InvitesRepository } from "./invites.repository.js";
 import type { InviteResponse } from "./invites.types.js";
 
@@ -12,6 +14,7 @@ export class InvitesService {
     invitedById: string,
     inviterEmail: string,
     email: string,
+    inviterName: string,
   ): Promise<InviteResponse> {
     // 1. Prevent self-invite
     if (inviterEmail.toLowerCase() === email.toLowerCase()) {
@@ -40,6 +43,13 @@ export class InvitesService {
       email,
     );
 
+    // Fetch workspace name for the email template
+    const workspace =
+      await this.invitesRepository.getWorkspaceById(workspaceId);
+    if (!workspace) {
+      throw ApiError.notFound("Workspace not found.");
+    }
+
     //generate token
     const token = generateToken();
 
@@ -47,8 +57,10 @@ export class InvitesService {
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 2);
 
     //if pending invite, resend and cancel old one atomically.
+    let invite: InviteResponse | null;
+
     if (pendingInvite) {
-      const invite = await this.invitesRepository.reSendInvitation(
+      invite = await this.invitesRepository.reSendInvitation(
         pendingInvite.id,
         workspaceId,
         invitedById,
@@ -63,30 +75,77 @@ export class InvitesService {
         );
       }
 
-      return invite;
-    }
-
-    // 4. Create the invite
-
-    try {
-      return await this.invitesRepository.sendInvitation(
-        workspaceId,
-        invitedById,
+      // 4a. Resend path — send email, rollback on failure
+      const emailResult = await sendInviteEmail(
         email,
+        inviterName,
+        workspace.name,
         token,
-        expiresAt,
       );
-    } catch (error) {
+
       if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002"
+        !emailResult.sent &&
+        emailResult.error !== "Email service not configured"
       ) {
+        logger.error(
+          { error: emailResult.error, inviteId: invite.id, email },
+          "Resend email failed — rolling back invite",
+        );
+
+        await this.invitesRepository.cancelInvitation(invite.id);
+
         throw ApiError.internal(
-          "Failed to create invitation due to a token collision. Please try again.",
+          "Failed to send the invitation email. Please try again.",
         );
       }
-      throw error;
+    } else {
+      // 4b. Create the invite
+      try {
+        invite = await this.invitesRepository.sendInvitation(
+          workspaceId,
+          invitedById,
+          email,
+          token,
+          expiresAt,
+        );
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === "P2002"
+        ) {
+          throw ApiError.internal(
+            "Failed to create invitation due to a token collision. Please try again.",
+          );
+        }
+        throw error;
+      }
+
+      // 4c. Fresh invite path — send email, rollback on failure
+      const emailResult = await sendInviteEmail(
+        email,
+        inviterName,
+        workspace.name,
+        token,
+      );
+
+      if (
+        !emailResult.sent &&
+        emailResult.error !== "Email service not configured"
+      ) {
+        logger.error(
+          { error: emailResult.error, inviteId: invite.id, email },
+          "Invite email failed — rolling back invite",
+        );
+
+        await this.invitesRepository.cancelInvitation(invite.id);
+
+        throw ApiError.internal(
+          "Failed to send the invitation email. Please try again.",
+        );
+      }
     }
+
+    return invite;
   }
 
   async getAllInvitations(workspaceId: string) {

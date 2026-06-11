@@ -1,7 +1,7 @@
 {
-  "name": "node-express-starter-template",
+  "name": "taskflow-backend",
   "version": "1.0.0",
-  "description": "Node.js Express starter template with TypeScript, Prisma, PostgreSQL, Zod, Pino, and Vitest.",
+  "description": "Multi-tenant team task management API built with Node.js, TypeScript, Express, Prisma, and PostgreSQL. Features include user authentication, role-based access control, task CRUD operations, and comprehensive testing with Vitest.",
   "keywords": [
     "NodeJS",
     "Express",
@@ -72,6 +72,7 @@
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "bcryptjs": "^3.0.3",
+    "compression": "^1.8.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "express": "^5.2.1",
@@ -81,6 +82,7 @@
     "pg": "^8.20.0",
     "pino": "^10.3.1",
     "pino-http": "^11.0.0",
+    "resend": "^6.12.4",
     "zod": "^4.3.6"
   }
 }

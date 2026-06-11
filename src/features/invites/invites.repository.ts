@@ -8,6 +8,15 @@ import type {
 export class InvitesRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
+  async getWorkspaceById(
+    workspaceId: string,
+  ): Promise<{ id: string; name: string } | null> {
+    return this.prisma.workspace.findUnique({
+      where: { id: workspaceId },
+      select: { id: true, name: true },
+    });
+  }
+
   async findUserByEmail(email: string) {
     return this.prisma.user.findUnique({
       where: { email },

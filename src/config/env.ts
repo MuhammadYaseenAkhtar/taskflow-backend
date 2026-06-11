@@ -34,6 +34,12 @@ const envSchema = z.object({
   RATE_LIMIT_MAX: z.coerce.number().int().positive().max(10_000).default(100),
 
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().max(100).default(10),
+
+  RESEND_API_KEY: z.string().default(""),
+
+  INVITE_BASE_URL: z
+    .url("INVITE_BASE_URL must be a valid URL")
+    .default("http://localhost:5173/invites/accept"),
 });
 
 /**

@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import type { InvitesService } from "./invites.service.js";
 import type { GetEmail } from "./invites.schemas.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
+import { env } from "../../config/env.js";
 
 export class InvitesController {
   constructor(private readonly invitesService: InvitesService) {}
@@ -10,8 +11,8 @@ export class InvitesController {
     //get email from body
     const { email } = req.body as GetEmail;
 
-    //get inviter email;
-    const { email: inviterEmail } = req.user!;
+    //get inviter info
+    const { email: inviterEmail, name: inviterName } = req.user!;
 
     //get workspaceId & invitedById
     const { workspaceId, userId: invitedById } = req.workspaceMember!;
@@ -22,13 +23,23 @@ export class InvitesController {
       invitedById,
       inviterEmail,
       email,
+      inviterName,
     );
+
+    // Build the invite link for dev convenience — stripped in production
+    const inviteLink =
+      env.NODE_ENV !== "production"
+        ? `${env.INVITE_BASE_URL}/${invite.token}`
+        : undefined;
 
     //response
     return res.status(201).json(
       new ApiResponse({
         message: "Invitation has been sent",
-        data: invite,
+        data: {
+          ...invite,
+          ...(inviteLink && { inviteLink }),
+        },
       }),
     );
   }
