@@ -100,7 +100,7 @@ export async function sendInviteEmail(
 
   try {
     const { data, error } = await client.emails.send({
-      from: "TaskFlow <noreply@taskflow.app>",
+      from: env.EMAIL_FROM,
       to,
       subject: `You're invited to join ${workspaceName}`,
       html,

@@ -40,6 +40,11 @@ const envSchema = z.object({
   INVITE_BASE_URL: z
     .url("INVITE_BASE_URL must be a valid URL")
     .default("http://localhost:5173/invites/accept"),
+
+  EMAIL_FROM: z
+    .string()
+    .regex(/^.+<.+@.+\..+>$/, 'EMAIL_FROM must be in format "Name <email>"')
+    .default("TaskFlow <noreply@taskflow.app>"),
 });
 
 /**
