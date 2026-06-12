@@ -40,14 +40,14 @@ export class AuthController {
     // set the access and refresh tokens in HTTP-ONLY cookies
     res.cookie("accessToken", accessToken, {
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
       secure: env.NODE_ENV === "production",
       maxAge: 15 * 60 * 1000, //same is .env.JWT_EXPIRY
     });
 
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
       secure: env.NODE_ENV === "production",
       maxAge: env.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
     });
@@ -72,12 +72,12 @@ export class AuthController {
     //clear the cookies
     res.clearCookie("accessToken", {
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
       secure: env.NODE_ENV === "production",
     });
     res.clearCookie("refreshToken", {
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
       secure: env.NODE_ENV === "production",
     });
 
@@ -98,7 +98,7 @@ export class AuthController {
     //cookies options
     const cookieOptions = {
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
       secure: env.NODE_ENV === "production",
     } as const;
 
@@ -120,7 +120,7 @@ export class AuthController {
 
     const cookieOptions = {
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
       secure: env.NODE_ENV === "production",
     } as const;
 
@@ -148,14 +148,14 @@ export class AuthController {
       // set the access and refresh tokens in HTTP-ONLY cookies
       res.cookie("accessToken", result.accessToken, {
         httpOnly: true,
-        sameSite: "strict",
+        sameSite: env.NODE_ENV === "production" ? "none" : "lax",
         secure: env.NODE_ENV === "production",
         maxAge: 15 * 60 * 1000, //same is .env.JWT_EXPIRY
       });
 
       res.cookie("refreshToken", result.refreshToken, {
         httpOnly: true,
-        sameSite: "strict",
+        sameSite: env.NODE_ENV === "production" ? "none" : "lax",
         secure: env.NODE_ENV === "production",
         maxAge: env.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
       });
