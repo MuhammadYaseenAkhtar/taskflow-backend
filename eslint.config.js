@@ -27,6 +27,14 @@ export default defineConfig([
     },
   },
 
+  // ── Seed scripts ──────────────────────────────────────────────────────────────
+  {
+    files: ["prisma/seed.ts"],
+    rules: {
+      "no-console": "off",
+    },
+  },
+
   // ── TypeScript ────────────────────────────────────────────────────────────────
   {
     files: ["**/*.{ts,mts,cts}"],

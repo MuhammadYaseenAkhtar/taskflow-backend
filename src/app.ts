@@ -17,8 +17,15 @@ import userRouter from "./features/users/users.routes.js";
 import workspaceRouter from "./features/workspaces/workspace.routes.js";
 import { invitePublicRouter } from "./features/invites/invites.routes.js";
 import { generalLimiter } from "./middlewares/rateLimiter.js";
+import swaggerUi from "swagger-ui-express";
+import { generateOpenApiSpec } from "./config/openapi.js";
 
 const app = express();
+
+// ===== OpenAPI / Swagger Docs =====
+const openApiSpec = generateOpenApiSpec();
+app.use("/api/v1/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+app.get("/api/v1/docs.json", (_req, res) => res.json(openApiSpec));
 
 // Trust proxy only in production (behind Nginx, ALB, etc.)
 if (env.NODE_ENV === "production") {
@@ -77,7 +84,6 @@ app.use(express.static("public"));
 app.use("/api/v1", generalLimiter);
 
 // ===== Routes =====
-// Register your feature routes here
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/workspaces", workspaceRouter);
