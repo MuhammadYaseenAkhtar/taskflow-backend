@@ -77,7 +77,29 @@ async function main() {
       update: { name: "Hussain Raza", passwordHash, isActive: true },
     });
 
-    console.log(`    ✓ ${3} users upserted (password: password123)`);
+    const sarah = await tx.user.upsert({
+      where: { email: "sarah@taskflow.dev" },
+      create: {
+        name: "Sarah Khan",
+        email: "sarah@taskflow.dev",
+        passwordHash,
+        isActive: true,
+      },
+      update: { name: "Sarah Khan", passwordHash, isActive: true },
+    });
+
+    const ali = await tx.user.upsert({
+      where: { email: "ali@taskflow.dev" },
+      create: {
+        name: "Ali Memon",
+        email: "ali@taskflow.dev",
+        passwordHash,
+        isActive: true,
+      },
+      update: { name: "Ali Memon", passwordHash, isActive: true },
+    });
+
+    console.log(`    ✓ ${5} users upserted (password: password123)`);
 
     // ─── Workspaces (find-or-create — filtered unique index) ──────────────
     console.log("  Upserting workspaces...");
@@ -173,6 +195,23 @@ async function main() {
       },
       // Empty Zone: Yaseen (owner) — no other members, no projects
       { workspaceId: emptyZone.id, userId: yaseen.id, role: "OWNER" as const },
+      // Design Studio: Sarah (member), Ali (member)
+      {
+        workspaceId: designStudio.id,
+        userId: sarah.id,
+        role: "MEMBER" as const,
+      },
+      {
+        workspaceId: designStudio.id,
+        userId: ali.id,
+        role: "MEMBER" as const,
+      },
+      // Moonbase: Sarah (member)
+      {
+        workspaceId: moonbase.id,
+        userId: sarah.id,
+        role: "MEMBER" as const,
+      },
     ];
 
     for (const wm of workspaceMemberData) {
@@ -329,6 +368,20 @@ async function main() {
       { projectId: gardenPlanner.id, userId: zainab.id },
       { projectId: gardenPlanner.id, userId: yaseen.id },
       { projectId: gardenPlanner.id, userId: hussain.id },
+      // Brand Refresh: Sarah, Ali
+      { projectId: brandRefresh.id, userId: sarah.id },
+      { projectId: brandRefresh.id, userId: ali.id },
+      // Mobile App Redesign: Sarah
+      { projectId: mobileApp.id, userId: sarah.id },
+      // Website Overhaul: Ali
+      { projectId: website.id, userId: ali.id },
+      // API Gateway v2: Sarah
+      { projectId: apiGateway.id, userId: sarah.id },
+      // Bug Bash Sprint: Sarah
+      { projectId: bugBash.id, userId: sarah.id },
+      // Garden Planner: Sarah, Ali
+      { projectId: gardenPlanner.id, userId: sarah.id },
+      { projectId: gardenPlanner.id, userId: ali.id },
     ];
 
     for (const pm of projectMemberData) {
@@ -349,7 +402,7 @@ async function main() {
     // ─── Tasks ─────────────────────────────────────────────────────────────
     console.log("  Creating tasks...");
 
-    // ─── Brand Refresh (6 tasks — existing 5 + 1 overdue) ─────────────────
+    // ─── Brand Refresh (9 tasks — 5 existing + 1 overdue + 3 new) ──────────
     await tx.task.createMany({
       data: [
         // --- existing happy-path tasks ---
@@ -423,6 +476,51 @@ async function main() {
           createdAt: daysFromNow(-5),
           updatedAt: daysFromNow(-5),
         },
+        // New: competitive analysis
+        {
+          projectId: brandRefresh.id,
+          createdById: yaseen.id,
+          assigneeId: ali.id,
+          assignedById: yaseen.id,
+          title: "Competitive brand audit",
+          description:
+            "Analyze top 5 competitors' brand identities, positioning, and visual language. Document gaps and opportunities.",
+          status: "TODO",
+          priority: "MEDIUM",
+          dueDate: daysFromNow(10),
+          createdAt: daysFromNow(-4),
+          updatedAt: daysFromNow(-4),
+        },
+        // New: brand photography guidelines
+        {
+          projectId: brandRefresh.id,
+          createdById: sarah.id,
+          assigneeId: sarah.id,
+          assignedById: sarah.id,
+          title: "Define brand photography style",
+          description:
+            "Establish guidelines for brand photography including lighting, composition, color grading, and subject matter.",
+          status: "TODO",
+          priority: "LOW",
+          dueDate: daysFromNow(21),
+          createdAt: daysFromNow(-2),
+          updatedAt: daysFromNow(-2),
+        },
+        // New: iconography system
+        {
+          projectId: brandRefresh.id,
+          createdById: yaseen.id,
+          assigneeId: zainab.id,
+          assignedById: yaseen.id,
+          title: "Design iconography system",
+          description:
+            "Create a cohesive set of icons for the brand including UI icons, social media icons, and favicon variations.",
+          status: "TODO",
+          priority: "MEDIUM",
+          dueDate: daysFromNow(14),
+          createdAt: daysFromNow(-6),
+          updatedAt: daysFromNow(-6),
+        },
         // Edge case #4: Overdue task — due 3 days ago, still TODO
         {
           projectId: brandRefresh.id,
@@ -441,7 +539,7 @@ async function main() {
       ],
     });
 
-    // ─── Mobile App Redesign (4 tasks — unchanged) ────────────────────────
+    // ─── Mobile App Redesign (8 tasks — 4 existing + 4 new) ───────────────
     await tx.task.createMany({
       data: [
         {
@@ -498,6 +596,66 @@ async function main() {
           priority: "LOW",
           cancelledAt: daysFromNow(-2),
           createdAt: daysFromNow(-14),
+          updatedAt: daysFromNow(-2),
+        },
+        // New: interactive prototype
+        {
+          projectId: mobileApp.id,
+          createdById: yaseen.id,
+          assigneeId: sarah.id,
+          assignedById: yaseen.id,
+          title: "Build interactive prototype",
+          description:
+            "Create a clickable Figma prototype of the key user flows for usability testing.",
+          status: "TODO",
+          priority: "HIGH",
+          dueDate: daysFromNow(14),
+          createdAt: daysFromNow(-6),
+          updatedAt: daysFromNow(-6),
+        },
+        // New: usability testing plan
+        {
+          projectId: mobileApp.id,
+          createdById: zainab.id,
+          assigneeId: zainab.id,
+          assignedById: zainab.id,
+          title: "Plan usability testing sessions",
+          description:
+            "Define test scenarios, recruit participants, and schedule 10 moderated usability testing sessions.",
+          status: "TODO",
+          priority: "MEDIUM",
+          dueDate: daysFromNow(18),
+          createdAt: daysFromNow(-5),
+          updatedAt: daysFromNow(-5),
+        },
+        // New: design token documentation
+        {
+          projectId: mobileApp.id,
+          createdById: yaseen.id,
+          assigneeId: yaseen.id,
+          assignedById: yaseen.id,
+          title: "Document design tokens",
+          description:
+            "Formalize spacing, typography, and color tokens into a reusable design token specification for developers.",
+          status: "TODO",
+          priority: "MEDIUM",
+          dueDate: daysFromNow(20),
+          createdAt: daysFromNow(-3),
+          updatedAt: daysFromNow(-3),
+        },
+        // New: accessibility review
+        {
+          projectId: mobileApp.id,
+          createdById: hussain.id,
+          assigneeId: hussain.id,
+          assignedById: hussain.id,
+          title: "Conduct accessibility review of current designs",
+          description:
+            "Review all current wireframes and mockups against WCAG 2.1 AA criteria. Document violations and remediation steps.",
+          status: "TODO",
+          priority: "MEDIUM",
+          dueDate: daysFromNow(12),
+          createdAt: daysFromNow(-2),
           updatedAt: daysFromNow(-2),
         },
       ],
@@ -925,7 +1083,7 @@ async function main() {
       ],
     });
 
-    // ─── Garden Planner (3 tasks) ──────────────────────────────────────────
+    // ─── Garden Planner (5 tasks — 3 existing + 2 new) ────────────────────
     await tx.task.createMany({
       data: [
         {
@@ -990,6 +1148,36 @@ This is a complex, cross-cutting feature that touches the backend service layer,
           createdAt: daysFromNow(-3),
           updatedAt: daysFromNow(-3),
         },
+        // New: notification preferences UI
+        {
+          projectId: gardenPlanner.id,
+          createdById: yaseen.id,
+          assigneeId: yaseen.id,
+          assignedById: yaseen.id,
+          title: "Design notification preference settings",
+          description:
+            "Design the UI for plot holders to configure their notification preferences (email, SMS, push) for frost alerts and watering reminders.",
+          status: "TODO",
+          priority: "LOW",
+          dueDate: daysFromNow(35),
+          createdAt: daysFromNow(-1),
+          updatedAt: daysFromNow(-1),
+        },
+        // New: soil sensor integration research
+        {
+          projectId: gardenPlanner.id,
+          createdById: hussain.id,
+          assigneeId: hussain.id,
+          assignedById: hussain.id,
+          title: "Research IoT soil sensor integration options",
+          description:
+            "Investigate available IoT soil moisture and temperature sensors. Evaluate cost, API availability, and data accuracy for potential integration.",
+          status: "TODO",
+          priority: "LOW",
+          dueDate: daysFromNow(45),
+          createdAt: daysFromNow(-1),
+          updatedAt: daysFromNow(-1),
+        },
       ],
     });
 
@@ -1029,7 +1217,7 @@ This is a complex, cross-cutting feature that touches the backend service layer,
       ],
     });
 
-    console.log(`    ✓ ${43} tasks created across 9 projects`);
+    console.log(`    ✓ ${52} tasks created across 9 projects`);
 
     // ─── Invites ──────────────────────────────────────────────────────────
     console.log("  Creating sample invites...");
@@ -1073,15 +1261,18 @@ This is a complex, cross-cutting feature that touches the backend service layer,
   });
 
   // ─── Summary ────────────────────────────────────────────────────────────
-  const totalTasks = 6 + 4 + 3 + 5 + 2 + 3 + 15 + 3 + 2; // = 43
+  const totalTasks = 9 + 8 + 3 + 5 + 2 + 3 + 15 + 5 + 2; // = 52
   console.log("\n✅ Seeding complete!");
-  console.log(`  Users:        3  (password: password123)`);
+  console.log(`  Users:        5  (password: password123)`);
   console.log(
     `  Workspaces:   4  (Design Studio, Moonbase, Hobby Project, Empty Zone)`,
   );
   console.log(`  Projects:     10 (incl. 1 empty, 1 soft-deleted)`);
-  console.log(`  Tasks:        ${totalTasks}`);
+  console.log(`  Tasks:        52 (${totalTasks} total)`);
   console.log(`  Invites:      3  (incl. 1 expired)`);
+  console.log(
+    `  Active Users: sarah@taskflow.dev, ali@taskflow.dev (password: password123)`,
+  );
   console.log(`\n  Edge cases seeded:`);
   console.log(`    • Empty workspace:    Empty Zone (0 projects)`);
   console.log(`    • Empty project:      Backlog Ideas (0 tasks)`);

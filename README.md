@@ -1,65 +1,264 @@
 # TaskFlow Backend
 
-Multi-tenant team task management API. Users create workspaces, invite members, organize projects, assign tasks, and track progress through a dashboard.
+<p align="center">
+  <a href="https://github.com/MuhammadYaseenAkhtar/taskflow-backend/actions">
+    <img src="https://img.shields.io/badge/CI-passing-brightgreen?style=flat-square" alt="CI">
+  </a>
+  <a href="https://github.com/MuhammadYaseenAkhtar/taskflow-backend">
+    <img src="https://img.shields.io/badge/tests-923%20passing-brightgreen?style=flat-square" alt="Tests">
+  </a>
+  <a href="https://www.typescriptlang.org/">
+    <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript" alt="TypeScript">
+  </a>
+  <a href="https://nodejs.org/">
+    <img src="https://img.shields.io/badge/Node.js-24-339933?style=flat-square&logo=nodedotjs" alt="Node.js">
+  </a>
+  <a href="https://opensource.org/licenses/ISC">
+    <img src="https://img.shields.io/badge/license-ISC-blue?style=flat-square" alt="License">
+  </a>
+</p>
+
+> **🔗 Live Demo:** *Coming soon — deployment in progress.*
+
+Multi-tenant task management API for small teams. Users create workspaces, invite members, organize projects, assign tasks, and track progress — with role-based access control at every level.
+
+---
+
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [API Overview](#api-overview)
+- [Database](#database)
+- [Design Decisions](#design-decisions)
+- [Getting Started](#getting-started)
+- [Testing](#testing)
+- [License](#license)
+
+---
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
+| Layer | Choice |
+|-------|--------|
 | Runtime | Node.js 24 |
-| Language | TypeScript 6 |
+| Language | TypeScript 6 (strict mode) |
 | Framework | Express 5 |
 | ORM | Prisma 7 |
 | Database | PostgreSQL 17 |
 | Validation | Zod 4 |
-| Logging | Pino |
-| Auth | JWT (access + refresh tokens, rotation, httpOnly cookies) |
-| Email | Resend |
-| Testing | Vitest + Supertest (real DB, not mocked) |
+| Auth | JWT (access + refresh tokens with rotation) |
+| Logging | Pino (structured JSON) |
+| Email | Resend (transactional invites) |
+| Testing | Vitest + Supertest |
 
-## Features
+**Why these choices:** Prisma gives us a declarative schema as the single source of truth, auto-generated types that stay in sync with migrations, and a type-safe query client — which eliminates an entire class of runtime errors. The tradeoff is the Prisma engine binary (~40MB) and occasionally falling back to raw SQL for complex aggregations, but for a CRUD-heavy API, the productivity gain is significant. PostgreSQL was chosen for its MVCC concurrency model, JSONB support, partial indexes for soft-delete filtering, and CTEs for reporting queries.
 
-- **Auth** — Register, login, logout (single + all devices), refresh-token rotation with transactional guarantees
-- **Users** — Profile management, password change
-- **Workspaces** — CRUD with soft-delete and filtered unique indexes (name reuse after deletion)
-- **Workspace Members** — Role-based access (owner / member)
-- **Invites** — Email-based invitation flow via Resend with transactional rollback on failure
-- **Projects** — Scoped within workspaces, CRUD with soft-delete
-- **Project Members** — Workspace owners assign members to projects (separate from workspace membership)
-- **Tasks** — CRUD with soft-delete, field-level permissions (creator vs assignee vs owner), filtering & cursor-based pagination
-- **Dashboard** — Aggregated workspace statistics
+---
+
+## Architecture
+
+```
+Client ──HTTP──▶ Express 5 ──▶ Middleware Pipeline ──▶ Feature Module ──▶ Prisma ──▶ PostgreSQL
+                      │          (Helmet, CORS,            │
+                      │           Rate Limit, Auth,         ├── Controller (req/res handling)
+                      │           Validation, Error)        ├── Service    (business logic)
+                                                            ├── Repository (data access)
+                                                            └── Schema     (Zod validation)
+```
+
+Every endpoint flows through the same middleware stack — security headers, CORS, rate limiting, authentication, and validation — before reaching the feature controller. The global error handler catches everything at the end and returns a consistent JSON envelope.
+
+### Module Layout
+
+```
+src/features/<name>/
+├── <name>.routes.ts        # Routes + middleware wiring
+├── <name>.controller.ts    # Request parsing, response formatting
+├── <name>.service.ts       # Business logic, transactions
+├── <name>.repository.ts    # Prisma queries
+├── <name>.schemas.ts       # Zod validation schemas
+└── <name>.types.ts         # TypeScript interfaces
+```
+
+This keeps all files for a feature colocated. When you're working on invites, you don't navigate between five different directories. The controller never talks to the database directly, and the repository never formats HTTP responses — each layer has one job.
+
+---
+
+## API Overview
+
+**Base URL:** `/api/v1`
+
+**Auth:** Bearer token in `Authorization` header, fallback to httpOnly cookie.
+
+**Response format:**
+
+```json
+{ "success": true, "message": "...", "data": {}, "meta": {} }
+```
+
+**Error format:**
+
+```json
+{ "success": false, "message": "...", "errors": [], "data": null }
+```
+
+### Endpoints
+
+#### Auth
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/auth/register` | Create account |
+| `POST` | `/auth/login` | Authenticate |
+| `POST` | `/auth/refresh` | Rotate refresh token |
+| `POST` | `/auth/logout` | End session |
+| `POST` | `/auth/logout-all` | End all sessions |
+
+Authentication uses a hybrid approach: short-lived access tokens (15 min, stateless) for normal requests, and single-use refresh tokens stored in the database. Refresh is an atomic operation — the old token is deleted and a new one created in a single Prisma transaction. This prevents replay attacks without needing a token blocklist.
+
+#### Workspaces & Members
+
+| Method | Path | Access |
+|--------|------|--------|
+| `POST` | `/workspaces` | Authenticated |
+| `GET` | `/workspaces` | Authenticated |
+| `GET` | `/workspaces/:id` | Member |
+| `PATCH` | `/workspaces/:id` | Owner |
+| `DELETE` | `/workspaces/:id` | Owner |
+| `GET` | `/workspaces/:id/members` | Member |
+| `DELETE` | `/workspaces/:id/members/:userId` | Owner |
+
+#### Projects
+
+| Method | Path | Access |
+|--------|------|--------|
+| `POST` | `/workspaces/:id/projects` | Owner |
+| `GET` | `/workspaces/:id/projects` | Member |
+| `GET` | `/workspaces/:id/projects/:projectId` | Member |
+| `PATCH` | `/workspaces/:id/projects/:projectId` | Owner |
+| `DELETE` | `/workspaces/:id/projects/:projectId` | Owner |
+
+#### Tasks
+
+| Method | Path | Access |
+|--------|------|--------|
+| `POST` | `/workspaces/:wid/projects/:pid/tasks` | Member |
+| `GET` | `/workspaces/:wid/projects/:pid/tasks` | Member |
+| `GET` | `/workspaces/:wid/projects/:pid/tasks/:tid` | Member |
+| `PATCH` | `/workspaces/:wid/projects/:pid/tasks/:tid` | Member |
+| `DELETE` | `/workspaces/:wid/projects/:pid/tasks/:tid` | Owner |
+
+Task endpoints support filtering by status, priority, and assignee, plus offset-based pagination (`page`, `limit`, `totalItems`, `totalPages` in response meta).
+
+#### Invites
+
+| Method | Path | Access |
+|--------|------|--------|
+| `POST` | `/workspaces/:id/invites` | Owner |
+| `GET` | `/workspaces/:id/invites` | Owner |
+| `DELETE` | `/workspaces/:id/invites/:inviteId` | Owner |
+| `POST` | `/invites/accept/:token` | Public |
+
+#### Dashboard & Health
+
+| Method | Path | Access |
+|--------|------|--------|
+| `GET` | `/workspaces/:id/dashboard` | Member |
+| `GET` | `/health` | Public |
+
+Dashboard returns aggregated stats for a workspace: total projects, tasks by status, overdue count, and member count.
+
+---
+
+## Database
+
+### Schema
+
+The database has 7 models centered around workspace-scoped multi-tenancy:
+
+```
+User ──→ Workspace (owner)
+      ──→ WorkspaceMember
+      ──→ Project (creator)
+      ──→ Task (creator, assignee, assigner)
+      ──→ RefreshToken
+      ──→ Invite (sender)
+
+Workspace ──→ WorkspaceMember
+           ──→ Project
+           ──→ Invite
+
+Project ──→ ProjectMember
+        ──→ Task
+```
+
+**Soft deletes** — Every major entity has a `deletedAt` timestamp. Queries filter on `WHERE deletedAt IS NULL`. Composite unique constraints (e.g., `@@unique([ownerId, name])` on workspaces) allow name reuse after soft-deletion, avoiding a common antipattern where you can't recreate a resource with the same name.
+
+**Refresh token rotation** — The `RefreshToken` model stores one token per session. On refresh, the old token is deleted and a new one is created in a Prisma transaction — atomic, no half-applied state.
+
+**Indexes** — Composite indexes on `[workspaceId, userId]` for membership lookups and `[projectId]` for task queries ensure multi-tenant queries stay index-only scans.
+
+---
+
+## Design Decisions
+
+### Soft delete over hard delete
+
+Every delete sets `deletedAt` instead of removing the row. This costs an extra `WHERE deletedAt IS NULL` on every query, but it means data can be recovered, foreign key constraints don't break on cascade, and you get a deletion timestamp without a separate audit table. The risk is missing the filter in a query — but repository-layer encapsulation makes that harder to miss than raw SQL.
+
+### JWT + refresh token rotation over sessions
+
+Session auth requires a database lookup on every request. Stateless JWTs can't be revoked. The compromise: short-lived access tokens (15 minutes) for the 95% of requests that need fast auth, and database-backed refresh tokens (single-use, rotated atomically) for revocation. A stolen refresh token is automatically invalidated after the first legitimate use.
+
+### Offset pagination over cursor
+
+Offset pagination (`page`/`limit`) doesn't scale past thousands of rows the way cursor-based pagination does, but it supports random page access ("go to page 5") which cursor pagination doesn't. For a task management API where workspaces typically have fewer than 1,000 tasks, the performance difference is negligible. Both strategies are abstracted behind the repository layer, so swapping would be a one-file change.
+
+### Feature colocation over flat structure
+
+All files for a feature live in one directory rather than being split across `routes/`, `controllers/`, `services/`. This means when you edit the tasks feature, you don't leave the `features/tasks/` directory. The tradeoff is that shared logic needs to be extracted into `utils/` — we extract only when the same pattern appears three times.
+
+---
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 24
-- PostgreSQL 17
+- Node.js >= 24
+- PostgreSQL >= 17
 - npm
 
-### Installation
+### Setup
 
 ```bash
 git clone https://github.com/MuhammadYaseenAkhtar/taskflow-backend.git
 cd taskflow-backend
 npm install
-```
-
-### Environment Setup
-
-```bash
 cp .env.example .env
 ```
 
-Key variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `RESEND_API_KEY`.
+Key environment variables:
 
-### Database
+| Variable | Required | Default | Notes |
+|----------|----------|---------|-------|
+| `DATABASE_URL` | ✅ | — | `postgresql://user:pass@host:5432/db` |
+| `JWT_SECRET` | ✅ | — | Min 32 characters |
+| `CORS_ORIGIN` | ❌ | `http://localhost:5173` | Frontend origin |
+| `RATE_LIMIT_WINDOW_MS` | ❌ | `900000` | Rate limit window |
+| `RATE_LIMIT_MAX` | ❌ | `200` | General API limit |
+| `AUTH_RATE_LIMIT_MAX` | ❌ | `50` | Auth endpoint limit |
+
+### Database + Seed
 
 ```bash
-docker compose up -d      # Start PostgreSQL
-npm run prisma:migrate     # Run migrations
-npm run prisma:generate    # Generate Prisma client
+docker compose up -d           # Start PostgreSQL
+npm run prisma:migrate          # Apply migrations
+npm run prisma:generate         # Generate Prisma client
+npm run seed                    # Optional: populate with sample data
 ```
+
+The seed script creates 5 users, 4 workspaces, 10 projects, 52 tasks, and 3 invites — including edge cases like an empty workspace, expired invites, soft-deleted entities, and a project with 15 tasks for pagination testing.
+
+Login: `yaseen@taskflow.dev` / `password123`
 
 ### Development
 
@@ -67,178 +266,33 @@ npm run prisma:generate    # Generate Prisma client
 npm run dev
 ```
 
-Server starts at `http://localhost:3000`.
+Server starts at `http://localhost:3000` with hot reload.
 
-## Scripts
+### All Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Dev server with hot reload |
+| Command | Purpose |
+|---------|---------|
+| `npm run dev` | Development server |
 | `npm run build` | Compile TypeScript |
-| `npm start` | Run compiled build |
-| `npm test` | Run all 923+ integration tests |
-| `npm run test:coverage` | Run tests with coverage report |
-| `npm run lint:check` | Check lint errors |
-| `npm run format:check` | Check formatting |
-| `npm run lint:fix` / `format:fix` | Fix lint / format |
+| `npm start` | Production server |
+| `npm test` | Run 923+ integration tests |
+| `npm run test:watch` | Watch mode |
+| `npm run test:coverage` | Coverage report |
+| `npm run lint:check` | ESLint check |
+| `npm run lint:fix` | Auto-fix lint |
+| `npm run seed` | Seed database |
+| `npm run prisma:migrate` | Run migrations |
+
+---
 
 ## Testing
 
-923+ integration tests running against a real PostgreSQL instance (no mocking). Tests truncate all tables between cases and cover every endpoint.
+923 integration tests running against a real PostgreSQL instance. No mocking — every test sends real HTTP requests through the Express app and asserts on the full response envelope (status, body, headers).
 
-```bash
-npm test
-npm run test:coverage
-```
+Tests truncate all tables between cases (not rollback), which catches schema drift and migration issues that mocked tests would miss. The test suite runs in CI on every push and is the deployment gate.
 
-## API Reference
-
-**Base URL:** `/api/v1`
-
-### Response Format
-
-```json
-{ "success": true, "message": "Success", "data": {}, "meta": {} }
-```
-
-### Error Format
-
-```json
-{ "success": false, "message": "Error message", "errors": [], "data": null }
-```
-
-### Auth
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/auth/register` | Register a new account |
-| `POST` | `/auth/login` | Login with email/password |
-| `POST` | `/auth/logout` | Logout current session |
-| `POST` | `/auth/logout-all` | Logout all sessions |
-| `POST` | `/auth/refresh` | Refresh access token |
-
-### Users
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/users/me` | Get current user profile |
-| `PATCH` | `/users/me` | Update profile |
-| `PATCH` | `/users/me/password` | Change password |
-
-### Workspaces
-
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| `POST` | `/workspaces` | Authenticated |
-| `GET` | `/workspaces` | Authenticated |
-| `GET` | `/workspaces/:workspaceId` | Member |
-| `PATCH` | `/workspaces/:workspaceId` | Owner |
-| `DELETE` | `/workspaces/:workspaceId` | Owner |
-
-### Workspace Members
-
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| `GET` | `/workspaces/:workspaceId/members` | Member |
-| `DELETE` | `/workspaces/:workspaceId/members/:userId` | Owner |
-
-### Invites
-
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| `POST` | `/workspaces/:workspaceId/invites` | Owner |
-| `GET` | `/workspaces/:workspaceId/invites` | Owner |
-| `DELETE` | `/workspaces/:workspaceId/invites/:inviteId` | Owner |
-| `POST` | `/invites/accept/:token` | Public |
-
-### Projects
-
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| `POST` | `/workspaces/:workspaceId/projects` | Owner |
-| `GET` | `/workspaces/:workspaceId/projects` | Member |
-| `GET` | `/workspaces/:workspaceId/projects/:projectId` | Member |
-| `PATCH` | `/workspaces/:workspaceId/projects/:projectId` | Owner |
-| `DELETE` | `/workspaces/:workspaceId/projects/:projectId` | Owner |
-
-### Project Members
-
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| `POST` | `/workspaces/:workspaceId/projects/:projectId/members` | Owner |
-| `GET` | `/workspaces/:workspaceId/projects/:projectId/members` | Member |
-| `DELETE` | `/workspaces/:workspaceId/projects/:projectId/members/:userId` | Owner |
-
-### Tasks
-
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| `POST` | `/workspaces/:workspaceId/projects/:projectId/tasks` | Member |
-| `GET` | `/workspaces/:workspaceId/projects/:projectId/tasks` | Member |
-| `GET` | `/workspaces/:workspaceId/projects/:projectId/tasks/:taskId` | Member |
-| `PATCH` | `/workspaces/:workspaceId/projects/:projectId/tasks/:taskId` | Member |
-| `DELETE` | `/workspaces/:workspaceId/projects/:projectId/tasks/:taskId` | Owner |
-
-### Dashboard
-
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| `GET` | `/workspaces/:workspaceId/dashboard` | Member |
-
-### Health
-
-| Method | Endpoint |
-|--------|----------|
-| `GET` | `/health` |
-
-## Architecture
-
-### Project Structure
-
-```
-src/
-├── app.ts                  # Express app setup and middleware
-├── server.ts               # Server entry, graceful shutdown
-├── config/                 # Environment, database, logger
-├── features/               # Feature modules (auth, users, workspaces, invites, projects, tasks, dashboard)
-├── middlewares/            # Auth, validation, rate limiting, error handling
-├── utils/                  # ApiError, ApiResponse, password, tokens
-└── tests/                  # Integration tests
-```
-
-### Feature Module Pattern
-
-```
-features/<name>/
-├── <name>.controller.ts    # Request handling
-├── <name>.service.ts       # Business logic
-├── <name>.repository.ts    # Database queries (Prisma)
-├── <name>.schemas.ts       # Zod validation schemas
-├── <name>.types.ts         # TypeScript types
-└── <name>.routes.ts        # Router, middleware wiring
-```
-
-### Authorization Model
-
-| Role | Permissions |
-|------|-------------|
-| **Owner** | Full workspace control — CRUD projects, manage members, send invites |
-| **Member** | Read access, create/update tasks, view dashboard |
-
-Project membership is separate from workspace membership. Owners must explicitly assign members to projects.
-
-### Key Design Decisions
-
-- **Strict TypeScript** — `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`
-- **Soft delete** on all major entities with filtered unique indexes (allows name reuse after deletion)
-- **Refresh token rotation** — old token deleted before new one stored (transactional)
-- **Cursor-based pagination** — `page`, `limit`, `totalItems`, `totalPages` in response `meta`
-- **Request ID tracking** — UUID (`x-request-id` header) propagated through logs
-- **Layered architecture** — Constructor-based DI, repository pattern with `withTransaction` for testability
-- **Real integration tests** — 923+ tests against PostgreSQL, no mocking
-- **Security** — Helmet, CORS, rate limiting (general + strict tiers), auth via httpOnly cookies + Bearer headers
-- **Graceful shutdown** — SIGTERM/SIGINT, double-shutdown protection, 10s timeout
+---
 
 ## License
 
-ISC
+ISC — see [LICENSE](LICENSE) for details.

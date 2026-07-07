@@ -31,9 +31,9 @@ const envSchema = z.object({
 
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
 
-  RATE_LIMIT_MAX: z.coerce.number().int().positive().max(10_000).default(100),
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().max(10_000).default(200),
 
-  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().max(100).default(10),
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().max(500).default(50),
 
   RESEND_API_KEY: z.string().default(""),
 
