@@ -26,11 +26,8 @@ export class InvitesController {
       inviterName,
     );
 
-    // Build the invite link for dev convenience — stripped in production
-    const inviteLink =
-      env.NODE_ENV !== "production"
-        ? `${env.INVITE_BASE_URL}/${invite.token}`
-        : undefined;
+    // Build the invite link so the frontend can show a copy-link button
+    const inviteLink = `${env.INVITE_BASE_URL}/${invite.token}`;
 
     //response
     return res.status(201).json(
