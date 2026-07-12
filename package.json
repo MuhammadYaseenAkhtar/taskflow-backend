@@ -22,8 +22,8 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js",
-    "postinstall": "npx prisma generate",
+    "start": "NODE_ENV=production npx --yes prisma migrate deploy && node dist/server.js",
+    "postinstall": "npx --yes prisma generate || true",
     "format:check": "prettier --check .",
     "format:fix": "prettier --write .",
     "lint:check": "eslint .",
@@ -32,7 +32,7 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage --reporter=verbose",
-    "prepare": "husky",
+    "prepare": "husky || true",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "dotenv -e .env -- prisma migrate dev",
     "seed": "tsx --env-file=.env prisma/seed.ts"
