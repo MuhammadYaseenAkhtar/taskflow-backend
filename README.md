@@ -18,9 +18,17 @@
   </a>
 </p>
 
-> **🔗 Live Demo:** *Coming soon — deployment in progress.*
+> **🔗 Live Demo:** [taskflow-yaseen.vercel.app](https://taskflow-yaseen.vercel.app) — log in with `yaseen@taskflow.dev` / `password123`
 
 Multi-tenant task management API for small teams. Users create workspaces, invite members, organize projects, assign tasks, and track progress — with role-based access control at every level.
+
+### 🌐 Deployments
+
+| Service | URL |
+|---|---|
+| Frontend (Vercel) | [taskflow-yaseen.vercel.app](https://taskflow-yaseen.vercel.app) |
+| Backend API (Render) | [taskflow-api-3574.onrender.com](https://taskflow-api-3574.onrender.com) |
+| Database | Neon PostgreSQL (Singapore) |
 
 ---
 
