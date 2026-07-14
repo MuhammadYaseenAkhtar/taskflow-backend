@@ -16,6 +16,9 @@
   <a href="https://opensource.org/licenses/ISC">
     <img src="https://img.shields.io/badge/license-ISC-blue?style=flat-square" alt="License">
   </a>
+  <a href="https://taskflow-api-3574.onrender.com/api/v1/docs">
+    <img src="https://img.shields.io/badge/API%20Docs-Swagger-85EA2D?style=flat-square&logo=swagger" alt="Swagger">
+  </a>
 </p>
 
 > **🔗 Live Demo:** [taskflow-yaseen.vercel.app](https://taskflow-yaseen.vercel.app) — log in with `yaseen@taskflow.dev` / `password123`
@@ -63,6 +66,33 @@ Multi-tenant task management API for small teams. Users create workspaces, invit
 ---
 
 ## Architecture
+
+### Full-Stack Deployment
+
+```
+ ┌──────────────────────┐      ┌──────────────────────┐      ┌──────────────────────┐
+ │                      │      │                      │      │                      │
+ │   Browser (SPA)      │─────▶│   Vercel Edge         │─────▶│   Render (API)       │
+ │                      │      │   (rewrite proxy)     │      │                      │
+ │   taskflow-yaseen    │      │   /api/* → Render     │      │   taskflow-api-3574   │
+ │   .vercel.app        │      │                      │      │   .onrender.com      │
+ │                      │      │                      │      │                      │
+ └──────────────────────┘      └──────────────────────┘      └──────────┬───────────┘
+                                                                        │
+                                                                        │ Prisma
+                                                                        ▼
+                                                                ┌──────────────────┐
+                                                                │                  │
+                                                                │   Neon           │
+                                                                │   PostgreSQL 17  │
+                                                                │   (Singapore)    │
+                                                                │                  │
+                                                                └──────────────────┘
+```
+
+The SPA sends all API requests to its own domain (`/api/v1/...`). Vercel's edge rewrite proxies these to the Render backend, making requests same-origin so cookies work in all browsing modes.
+
+### Application Architecture
 
 ```
 Client ──HTTP──▶ Express 5 ──▶ Middleware Pipeline ──▶ Feature Module ──▶ Prisma ──▶ PostgreSQL
@@ -304,3 +334,11 @@ Tests truncate all tables between cases (not rollback), which catches schema dri
 ## License
 
 ISC — see [LICENSE](LICENSE) for details.
+
+---
+
+<p align="center">
+  Built by <a href="https://github.com/MuhammadYaseenAkhtar"><strong>Muhammad Yaseen Akhtar</strong></a>
+  <br />
+  <a href="https://github.com/MuhammadYaseenAkhtar">GitHub</a>
+</p>
