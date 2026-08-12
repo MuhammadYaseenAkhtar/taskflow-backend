@@ -1440,9 +1440,29 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/health/live",
+  summary: "Liveness check",
+  description:
+    "Returns 200 if the server process is up and serving. Has no external dependencies — safe for automated keep-alive pings without waking the database.",
+  tags: ["Health"],
+  responses: {
+    200: {
+      description: "Server is alive",
+      content: {
+        "application/json": {
+          schema: HealthResponseSchema,
+        },
+      },
+    },
+  },
+});
+
+registry.registerPath({
+  method: "get",
   path: "/health",
-  summary: "Health check",
-  description: "Returns 200 if the server and database are reachable.",
+  summary: "Readiness check",
+  description:
+    "Returns 200 if the server and database are reachable. Performs a database query, so it is NOT suitable for frequent automated pings (each call wakes the database compute).",
   tags: ["Health"],
   responses: {
     200: {
@@ -1505,7 +1525,11 @@ export function generateOpenApiSpec() {
         description: "Task CRUD with filtering and field-level permissions",
       },
       { name: "Dashboard", description: "Aggregated workspace statistics" },
-      { name: "Health", description: "Server and database health check" },
+      {
+        name: "Health",
+        description:
+          "Liveness (/health/live, no dependencies) and readiness (/health, includes database) checks",
+      },
     ],
   });
 }

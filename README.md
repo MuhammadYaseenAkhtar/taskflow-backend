@@ -201,9 +201,12 @@ Task endpoints support filtering by status, priority, and assignee, plus offset-
 | Method | Path | Access |
 |--------|------|--------|
 | `GET` | `/workspaces/:id/dashboard` | Member |
+| `GET` | `/health/live` | Public |
 | `GET` | `/health` | Public |
 
 Dashboard returns aggregated stats for a workspace: total projects, tasks by status, overdue count, and member count.
+
+`/health/live` is a dependency-free liveness check (no database) used by the keep-alive cron so automated pings don't wake the Neon compute. `/health` performs a database round-trip and is for manual diagnostics only.
 
 ---
 

@@ -52,7 +52,7 @@ app.use(
       return "info";
     },
     autoLogging: {
-      ignore: (req) => req.url === "/health",
+      ignore: (req) => req.url === "/health" || req.url === "/health/live",
     },
   }),
 );
@@ -89,7 +89,20 @@ app.use("/api/v1/users", userRouter);
 app.use("/api/v1/workspaces", workspaceRouter);
 app.use("/api/v1/invites", invitePublicRouter);
 
-// ===== Health Check =====
+// ===== Health Checks =====
+
+// Liveness — the process is up and serving. Has no external dependencies, so
+// keep-alive cron pings can hit this every 10 minutes without waking Neon.
+app.get("/health/live", (_req, res) => {
+  res.status(200).json({
+    status: "ok",
+    environment: env.NODE_ENV,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Readiness — server AND database are reachable. Use manually for
+// diagnostics; NOT for automated pings (each call wakes the database).
 app.get("/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
