@@ -21,8 +21,13 @@ const globalForPrisma = globalThis as typeof globalThis & {
   prisma?: PrismaClient;
 };
 
+// Neon scale-to-zero: route the runtime through the pooled (-pooler) endpoint
+// when POOLED_DATABASE_URL is set. An open direct connection keeps the compute
+// active 24/7 (scale to zero requires no live connections), while Neon's
+// PgBouncer pooler is designed to allow suspension. Migrations still use the
+// direct DATABASE_URL (pooled connections break DDL).
 const adapter = new PrismaPg({
-  connectionString: env.DATABASE_URL,
+  connectionString: env.POOLED_DATABASE_URL ?? env.DATABASE_URL,
 });
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });

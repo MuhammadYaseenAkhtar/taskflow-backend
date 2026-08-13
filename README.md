@@ -281,7 +281,8 @@ Key environment variables:
 
 | Variable | Required | Default | Notes |
 |----------|----------|---------|-------|
-| `DATABASE_URL` | ✅ | — | `postgresql://user:pass@host:5432/db` |
+| `DATABASE_URL` | ✅ | — | `postgresql://user:pass@host:5432/db` (direct; used for migrations) |
+| `POOLED_DATABASE_URL` | ❌ | — | Neon pooled (`-pooler`) URL for the runtime; keeps the compute suspendable. Falls back to `DATABASE_URL` |
 | `JWT_SECRET` | ✅ | — | Min 32 characters |
 | `CORS_ORIGIN` | ❌ | `http://localhost:5173` | Frontend origin |
 | `RATE_LIMIT_WINDOW_MS` | ❌ | `900000` | Rate limit window |

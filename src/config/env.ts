@@ -20,6 +20,14 @@ const envSchema = z.object({
     .min(1, "DATABASE_URL is required")
     .regex(/^postgresql:\/\/.+$/, "Invalid PostgreSQL connection string"),
 
+  // Neon: set this to the pooled (-pooler) connection string so the runtime
+  // keeps the compute suspendable (scale to zero). DATABASE_URL stays direct
+  // for migrations. Falls back to DATABASE_URL when unset (local dev).
+  POOLED_DATABASE_URL: z
+    .string()
+    .regex(/^postgresql:\/\/.+$/, "Invalid pooled PostgreSQL connection string")
+    .optional(),
+
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
 
   JWT_EXPIRY: z
